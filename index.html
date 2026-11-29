@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Macro Radar | 실시간 미국 경제사이클 & 침체 판독기</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { background-color: #0f172a; color: #f8fafc; font-family: 'Pretendard', -apple-system, sans-serif; }
+    .card { background-color: #1e293b; border: 1px solid #334155; border-radius: 12px; }
+    input[type="range"] { accent-color: #38bdf8; }
+  </style>
+</head>
+<body class="p-4 md:p-8">
+  <div class="max-w-6xl mx-auto space-y-6">
+    <!-- 헤더 -->
+    <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-700 pb-4">
+      <div>
+        <h1 class="text-2xl font-bold text-sky-400">MACRO RADAR</h1>
+        <p class="text-sm text-slate-400">FRED 공식 거시경제 지표 기반 실시간 사이클 & 침체 판독 대시보드</p>
+      </div>
+      <div class="text-right text-xs text-slate-400">
+        <div>데이터 기준: <span id="data-status" class="text-emerald-400 font-semibold">로딩 중...</span></div>
+        <div>마지막 업데이트: <span id="last-updated">-</span></div>
+      </div>
+    </header>
+
+    <!-- 상단 요약 및 프리셋 -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- 위험 지수 게이지 -->
+      <div class="card p-6 flex flex-col justify-between">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">복합 침체 위험 지수</span>
+          <div class="mt-2 flex items-baseline gap-3">
+            <span id="risk-score" class="text-5xl font-extrabold text-white">--</span>
+            <span class="text-slate-400">/ 100점</span>
+          </div>
+          <div id="regime-badge" class="mt-3 inline-block px-3 py-1 rounded-full text-sm font-bold bg-slate-700 text-slate-200">
+            분석 중...
+          </div>
+        </div>
+        <p id="regime-desc" class="mt-4 text-sm text-slate-300 leading-relaxed">
+          지표 데이터를 불러오고 있습니다.
+        </p>
+        <button id="btn-reset-live" class="mt-4 w-full py-2 px-4 bg-sky-600 hover:bg-sky-500 text-white text-sm font-semibold rounded-lg transition">
+          실시간 FRED 최신값으로 복원
+        </button>
+      </div>
+
+      <!-- 6대 핵심 지표 슬라이더 시뮬레이터 -->
+      <div class="card p-6 lg:col-span-2 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-bold text-white">핵심 거시 지표 현황 & 시뮬레이터</h2>
+          <span class="text-xs text-slate-400">슬라이더를 움직여 가상 시나리오를 테스트하세요</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+          <!-- 1. 장단기 금리차 -->
+          <div class="bg-slate-800/60 p-3 rounded-lg">
+            <div class="flex justify-between mb-1">
+              <span class="text-slate-300">장단기 금리차 (10Y-2Y)</span>
+              <span id="val-t10y2y" class="font-bold text-sky-400">0.00%p</span>
+            </div>
+            <input id="slider-t10y2y" type="range" min="-1.5" max="2.0" step="0.01" value="0.24" class="w-full" />
+          </div>
+
+          <!-- 2. 하이일드 스프레드 -->
+          <div class="bg-slate-800/60 p-3 rounded-lg">
+            <div class="flex justify-between mb-1">
+              <span class="text-slate-300">하이일드 스프레드</span>
+              <span id="val-hy" class="font-bold text-sky-400">0.00%p</span>
+            </div>
+            <input id="slider-hy" type="range" min="2.0" max="9.0" step="0.05" value="3.20" class="w-full" />
+          </div>
+
+          <!-- 3. 삼의 법칙 -->
+          <div class="bg-slate-800/60 p-3 rounded-lg">
+            <div class="flex justify-between mb-1">
+              <span class="text-slate-300">삼의 법칙 (Sahm Rule)</span>
+              <span id="val-sahm" class="font-bold text-sky-400">0.00%p</span>
+            </div>
+            <input id="slider-sahm" type="range" min="0.0" max="1.2" step="0.01" value="0.20" class="w-full" />
+          </div>
+
+          <!-- 4. 신규 실업수당 -->
+          <div class="bg-slate-800/60 p-3 rounded-lg">
+            <div class="flex justify-between mb-1">
+              <span class="text-slate-300">주간 신규 실업수당</span>
+              <span id="val-claims" class="font-bold text-sky-400">220천명</span>
+            </div>
+            <input id="slider-claims" type="range" min="180" max="450" step="1" value="220" class="w-full" />
+          </div>
+
+          <!-- 5. 은행 대출태도 -->
+          <div class="bg-slate-800/60 p-3 rounded-lg">
+            <div class="flex justify-between mb-1">
+              <span class="text-slate-300">은행 대출태도 강화 (SLOOS)</span>
+              <span id="val-sloos" class="font-bold text-sky-400">10.0%</span>
+            </div>
+            <input id="slider-sloos" type="range" min="-20" max="70" step="0.5" value="10" class="w-full" />
+          </div>
+
+          <!-- 6. 소비자 심리지수 -->
+          <div class="bg-slate-800/60 p-3 rounded-lg">
+            <div class="flex justify-between mb-1">
+              <span class="text-slate-300">미시간대 소비자심리지수</span>
+              <span id="val-sent" class="font-bold text-sky-400">70.0</span>
+            </div>
+            <input id="slider-sent" type="range" min="45" max="105" step="0.5" value="70" class="w-full" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 시계열 추이 차트 -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="card p-5">
+        <h3 class="text-sm font-bold text-slate-300 mb-3">장단기 금리차 (10Y-2Y) 최근 추이</h3>
+        <canvas id="chart-t10y2y" height="160"></canvas>
+      </div>
+      <div class="card p-5">
+        <h3 class="text-sm font-bold text-slate-300 mb-3">하이일드 스프레드 최근 추이</h3>
+        <canvas id="chart-hy" height="160"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let liveLatest = {
+      t10y2y: 0.24,
+      hy_spread: 3.15,
+      sahm_rule: 0.23,
+      jobless_claims: 221000,
+      sloos: 12.5,
+      sentiment: 71.8
+    };
+
+    const sliders = {
+      t10y2y: document.getElementById('slider-t10y2y'),
+      hy: document.getElementById('slider-hy'),
+      sahm: document.getElementById('slider-sahm'),
+      claims: document.getElementById('slider-claims'),
+      sloos: document.getElementById('slider-sloos'),
+      sent: document.getElementById('slider-sent')
+    };
+
+    function updateCalculation() {
+      const t10y2y = parseFloat(sliders.t10y2y.value);
+      const hy = parseFloat(sliders.hy.value);
+      const sahm = parseFloat(sliders.sahm.value);
+      const claims = parseFloat(sliders.claims.value);
+      const sloos = parseFloat(sliders.sloos.value);
+      const sent = parseFloat(sliders.sent.value);
+
+      document.getElementById('val-t10y2y').textContent = `${t10y2y.toFixed(2)}%p`;
+      document.getElementById('val-hy').textContent = `${hy.toFixed(2)}%p`;
+      document.getElementById('val-sahm').textContent = `${sahm.toFixed(2)}%p`;
+      document.getElementById('val-claims').textContent = `${claims}천명`;
+      document.getElementById('val-sloos').textContent = `${sloos.toFixed(1)}%`;
+      document.getElementById('val-sent').textContent = `${sent.toFixed(1)}`;
+
+      const s_t10y2y = Math.max(0, Math.min(100, (1.0 - t10y2y) / 2.0 * 100));
+      const s_hy = Math.max(0, Math.min(100, (hy - 2.5) / 4.5 * 100));
+      const s_sahm = Math.max(0, Math.min(100, (sahm / 0.6) * 100));
+      const s_claims = Math.max(0, Math.min(100, (claims - 200) / 150 * 100));
+      const s_sloos = Math.max(0, Math.min(100, (sloos + 10) / 60 * 100));
+      const s_sent = Math.max(0, Math.min(100, (95 - sent) / 45 * 100));
+
+      const score = Math.round(
+        s_t10y2y * 0.20 + s_hy * 0.20 + s_sahm * 0.25 +
+        s_claims * 0.10 + s_sloos * 0.15 + s_sent * 0.10
+      );
+
+      document.getElementById('risk-score').textContent = score;
+      const badge = document.getElementById('regime-badge');
+      const desc = document.getElementById('regime-desc');
+
+      if (score < 35) {
+        badge.textContent = '1단계: 경기 확장 (Expansion)';
+        badge.className = 'mt-3 inline-block px-3 py-1 rounded-full text-sm font-bold bg-emerald-500/20 text-emerald-400';
+        desc.textContent = '신용 시장과 고용이 모두 안정적입니다. 주식 등 위험자산 비중을 유지하기 유리한 구간입니다.';
+      } else if (score < 55) {
+        badge.textContent = '2단계: 과열 / 긴축 경계 (Tightening)';
+        badge.className = 'mt-3 inline-block px-3 py-1 rounded-full text-sm font-bold bg-amber-500/20 text-amber-400';
+        desc.textContent = '고금리 여파로 밸류에이션 부담이 커지는 구간입니다. 실적 우량주와 현금성 자산의 균형이 필요합니다.';
+      } else if (score < 70) {
+        badge.textContent = '3단계: 경기 둔화 경고 (Slowdown)';
+        badge.className = 'mt-3 inline-block px-3 py-1 rounded-full text-sm font-bold bg-orange-500/20 text-orange-400';
+        desc.textContent = '대출 문턱 상승과 고용 둔화 조짐이 나타납니다. 방어주 및 중장기 국채 비중 확대를 고려할 시점입니다.';
+      } else {
+        badge.textContent = '4단계: 경기 침체 경보 (Recession Alert)';
+        badge.className = 'mt-3 inline-block px-3 py-1 rounded-full text-sm font-bold bg-rose-500/20 text-rose-400';
+        desc.textContent = '삼의 법칙 또는 신용 스프레드 급등으로 침체 위험이 임계치를 넘었습니다. 철저한 리스크 관리가 필수입니다.';
+      }
+    }
+
+    function applyValues(data) {
+      sliders.t10y2y.value = data.t10y2y;
+      sliders.hy.value = data.hy_spread;
+      sliders.sahm.value = data.sahm_rule;
+      sliders.claims.value = Math.round(data.jobless_claims / 1000);
+      sliders.sloos.value = data.sloos;
+      sliders.sent.value = data.sentiment;
+      updateCalculation();
+    }
+
+    function renderLineChart(canvasId, labels, values, color) {
+      new Chart(document.getElementById(canvasId), {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [{
+            data: values,
+            borderColor: color,
+            backgroundColor: color + '22',
+            fill: true,
+            tension: 0.3,
+            pointRadius: 0
+          }]
+        },
+        options: {
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: '#94a3b8', maxTicksLimit: 6 }, grid: { display: false } },
+            y: { ticks: { color: '#94a3b8' }, grid: { color: '#334155' } }
+          }
+        }
+      });
+    }
+
+    async function loadFredData() {
+      try {
+        const res = await fetch(`./public/data/macro_latest.json?t=${Date.now()}`);
+        if (!res.ok) throw new Error('JSON 파일 없음');
+        const json = await res.json();
+
+        liveLatest = json.latest;
+        document.getElementById('data-status').textContent = 'FRED 실시간 연동 완료';
+        document.getElementById('last-updated').textContent = new Date(json.updated_at).toLocaleString('ko-KR');
+        applyValues(liveLatest);
+
+        if (json.history?.t10y2y) {
+          renderLineChart(
+            'chart-t10y2y',
+            json.history.t10y2y.map(d => d.date),
+            json.history.t10y2y.map(d => d.value),
+            '#38bdf8'
+          );
+        }
+        if (json.history?.hy_spread) {
+          renderLineChart(
+            'chart-hy',
+            json.history.hy_spread.map(d => d.date),
+            json.history.hy_spread.map(d => d.value),
+            '#fbbf24'
+          );
+        }
+      } catch (e) {
+        document.getElementById('data-status').textContent = '기본 시뮬레이션 모드 (Actions 실행 전)';
+        document.getElementById('data-status').className = 'text-amber-400 font-semibold';
+        applyValues(liveLatest);
+      }
+    }
+
+    Object.values(sliders).forEach(el => el.addEventListener('input', updateCalculation));
+    document.getElementById('btn-reset-live').addEventListener('click', () => applyValues(liveLatest));
+
+    loadFredData();
+  </script>
+</body>
+</html>
