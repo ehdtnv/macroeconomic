@@ -8,6 +8,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: update-macro-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   fetch-and-commit:
     runs-on: ubuntu-latest
@@ -20,18 +24,16 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Install dependencies
-        run: pip install requests
-
       - name: Run FRED fetch script
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
         run: python scripts/fetch_fred.py
 
-      - name: Commit and push updated JSON
+      - name: Commit data and update status
+        if: ${{ always() }}
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
-          git add public/data/macro_latest.json
+          git add public/data/*.json
           git diff --quiet && git diff --staged --quiet || git commit -m "chore: update macro indicators"
           git push
