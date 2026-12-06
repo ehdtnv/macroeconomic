@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-06T03:44:37.237961+00:00",
+  "updated_at": "2026-12-06T08:12:56.480832+00:00",
   "risk_score": 25,
   "latest": {
     "t10y2y": 0.22,
@@ -1452,5 +1452,22 @@
         "value": 48.0
       }
     ]
+  },
+  "previous": {
+    "updated_at": "2026-12-06T03:44:37.237961+00:00",
+    "latest": {
+      "t10y2y": 0.22,
+      "t10y2y_date": "2026-12-04",
+      "hy_spread": 3.48,
+      "hy_spread_date": "2026-12-03",
+      "sahm_rule": -0.03,
+      "sahm_rule_date": "2026-11-01",
+      "jobless_claims": 181000.0,
+      "jobless_claims_date": "2026-11-28",
+      "sloos": 1.7,
+      "sloos_date": "2026-10-01",
+      "sentiment": 48.0,
+      "sentiment_date": "2026-10-01"
+    }
   }
 }

@@ -4,6 +4,10 @@ on:
   schedule:
     - cron: '0 23 * * *'
   workflow_dispatch:
+  push:
+    paths:
+      - 'scripts/fetch_market_context.py'
+      - '.github/workflows/update-macro.yml'
 
 permissions:
   contents: write
@@ -28,6 +32,12 @@ jobs:
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
         run: python scripts/fetch_fred.py
+
+      - name: Collect US rates and margin debt
+        if: ${{ always() }}
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+        run: python scripts/fetch_market_context.py
 
       - name: Commit data and update status
         if: ${{ always() }}
