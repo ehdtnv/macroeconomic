@@ -7,6 +7,7 @@ on:
   push:
     paths:
       - 'scripts/fetch_market_context.py'
+      - 'scripts/risk_model.py'
       - '.github/workflows/update-macro.yml'
 
 permissions:

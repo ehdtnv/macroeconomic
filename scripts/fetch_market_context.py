@@ -9,6 +9,7 @@ from urllib.request import Request, urlopen
 from urllib.parse import urljoin
 
 from fetch_fred import DATA_DIR, FRED_API_KEY, fetch_latest_series, write_json
+from risk_model import VERSION, contributions, score
 
 FINRA_URL = 'https://www.finra.org/rules-guidance/key-topics/margin-accounts/margin-statistics'
 FED_CALENDAR = 'https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm'
@@ -159,6 +160,26 @@ def collect_decision():
     return parse_decision(get_html(url), day, url)
 
 
+def update_composite(context):
+    path = DATA_DIR / 'macro_latest.json'
+    try:
+        macro = json.loads(path.read_text(encoding='utf-8'))
+        latest = macro['latest']
+    except (OSError, ValueError, KeyError, TypeError):
+        return
+    rates = (context.get('rates') or {}).get('data') or {}
+    margin = (context.get('margin') or {}).get('data') or {}
+    latest.update(policy_upper=rates.get('upper'), policy_annual_delta=rates.get('annual_delta_pp'),
+                  margin_yoy=margin.get('yoy_pct'), policy_upper_date=rates.get('as_of'),
+                  margin_yoy_date=f"{margin['as_of']}-01" if margin.get('as_of') else None)
+    macro['risk_score'] = score(latest)
+    macro['score_contributions'] = contributions(latest)
+    macro['score_model'] = VERSION
+    macro['score_updated_at'] = context['checked_at']
+    macro['score_inputs'] = {key: {field: (context.get(key) or {}).get(field) for field in ('ok', 'updated_at')} for key in ('rates', 'margin')}
+    write_json(path, macro)
+
+
 def main():
     destination = DATA_DIR / 'market_context.json'
     try:
@@ -182,6 +203,7 @@ def main():
             # Do not print network exceptions, which may contain credentials.
             print(f'{name}: collection failed; previous data retained', file=sys.stderr)
     write_json(destination, output)
+    update_composite(output)
     # A decision-page outage is optional: rate direction remains available with an explicit notice.
     return int(any(name in failures for name in ('rates', 'margin')))
 

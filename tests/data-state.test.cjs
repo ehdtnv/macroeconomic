@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const M = require('../public/data-state.js');
 const fixture = JSON.parse(fs.readFileSync(require('node:path').join(__dirname, '../public/data/macro_latest.json'), 'utf8'));
+fixture.latest = { ...fixture.latest, policy_upper: 4, policy_annual_delta: 0, margin_yoy: 20 };
 
 test('validates data, picks freshest snapshot and rejects malformed inputs', () => {
   assert.ok(M.validSnapshot(fixture));
@@ -16,11 +17,11 @@ test('validates data, picks freshest snapshot and rejects malformed inputs', () 
 });
 
 test('weighted contributions reconcile and round half points consistently', () => {
-  const before = { t10y2y: 1, hy_spread: 2.5, sahm_rule: 0, jobless_claims: 200000, sloos: -10, sentiment: 95 };
+  const before = { t10y2y: 1, hy_spread: 2.5, sahm_rule: 0, jobless_claims: 200000, sloos: -10, sentiment: 95, policy_upper: 0, policy_annual_delta: 0, margin_yoy: -20 };
   const after = { ...before, sahm_rule: 0.3 };
   assert.equal(M.score(before), 0);
-  assert.equal(M.score(after), 13);
-  assert.equal(M.changes(after, before).reduce((sum, item) => sum + item.delta, 0), 12.5);
+  assert.equal(M.score(after), 10);
+  assert.equal(M.changes(after, before).reduce((sum, item) => sum + item.delta, 0), 10);
   assert.equal(M.changes(before, before).every(item => item.delta === 0), true);
 });
 
@@ -58,7 +59,7 @@ test('page renders observations, previous score and simulation/restoration witho
   await h.run();
   assert.equal(h.element('slider-claims').value, 600);
   assert.equal(h.element('risk-score').textContent, M.score(data.latest));
-  assert.equal(h.element('observation-dates').children.length, 6);
+  assert.equal(h.element('observation-dates').children.length, 8);
   assert.match(h.element('score-change').textContent, /이전 수집값 대비/);
   h.presets[1].click();
   assert.match(h.element('view-mode').textContent, /시뮬레이션/);
@@ -83,8 +84,25 @@ test('first-visit failure is explicitly a sample; blocked storage does not preve
   await failed.run();
   assert.match(failed.element('view-mode').textContent, /예시 시뮬레이션/);
   assert.equal(failed.element('last-updated').textContent, '없음');
+  assert.equal(failed.element('risk-score').textContent, '—');
   const success = harness(fixture, null, null, true);
   await success.run();
   assert.match(success.element('view-mode').textContent, /실제 관측/);
   assert.match(success.element('data-notice').textContent, /확인되지 않았습니다/);
+});
+
+test('new factors change total and appear in eight-axis contributions', async () => {
+  const neutral = { ...fixture.latest, policy_upper: 0, policy_annual_delta: 0, margin_yoy: -20 };
+  const stressed = { ...neutral, policy_upper: 6, policy_annual_delta: 2, margin_yoy: 40 };
+  assert.equal(M.score(stressed) - M.score(neutral), 20);
+  assert.equal(M.breakdown(stressed).length, 8);
+  assert.ok(Math.abs(M.METRICS.reduce((sum, item) => sum + item[2], 0) - 1) < 1e-10);
+  const h = harness({ ...fixture, latest: stressed }, null, null);
+  await h.run();
+  assert.match(h.element('policy-contribution').textContent, /10.0 \/ 10점/);
+  assert.match(h.element('margin-contribution').textContent, /10.0 \/ 10점/);
+  assert.equal(h.element('score-contributions').children.length, 8);
+  for (const key of ['policy_upper', 'policy_annual_delta', 'margin_yoy']) {
+    assert.equal(M.score({ ...stressed, [key]: null }), null);
+  }
 });

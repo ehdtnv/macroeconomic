@@ -120,7 +120,9 @@ def collect():
 
     output = {
         "updated_at": datetime.now(timezone.utc).isoformat(),
-        "risk_score": risk_score,
+        "legacy_risk_score": risk_score,
+        "risk_score": None,
+        "score_model": "eight-factor-v2",
         "latest": latest_values,
         "history": raw_history
     }
@@ -129,7 +131,7 @@ def collect():
         output["previous"] = previous
     write_json(DATA_DIR / "macro_latest.json", output)
 
-    print(f"업데이트 완료: 위험 지수 {risk_score}점")
+    print("기본 지표 수집 완료. 종합 점수는 금리·마진 부채 수집 단계에서 계산합니다.")
 
 
 def main():
