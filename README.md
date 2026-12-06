@@ -1,5 +1,19 @@
 # Macro Radar
 
+## 미국 금리와 마진 부채
+
+`scripts/fetch_market_context.py`가 별도 `market_context.json`을 만듭니다. 기존 수집 일정 및 수동 실행에 연결되어 있으며 수집기/워크플로 변경 push 시에도 실행합니다. 기존 6개 지표의 침체 점수에는 합산하지 않습니다.
+
+- 금리: FRED `DFEDTARL`/`DFEDTARU` 목표 범위. 마지막 실제 변경 방향, 효력 발생일, 목표 범위 중간값의 12개월 변화를 표시합니다. 일별 값이 같다는 이유로 FOMC 동결로 판정하지 않습니다.
+- 동결: 연준 FOMC 일정 페이지의 가장 최근 발표된 결정문에서 Committee의 결정 문장을 확인합니다. 마지막 금리 변경 이후의 동결 결정이 확인된 경우에만 ‘인상/인하 후 동결’을 표시합니다. 결정문 접근 또는 파싱 실패 시 금리 방향은 그대로 표시하고 결정문 확인 불가/이전 자료임을 밝힙니다.
+- 마진 부채: FINRA 공식 Margin Statistics HTML 표의 Debit Balances 열을 읽습니다. 원본 단위는 백만 달러이며 화면은 십억 달러입니다. 전월/전년 동월의 정확한 달을 비교하며 결측 월은 다른 달로 대체하지 않습니다. 공개 표의 최근 약 13개월을 차트로 표시합니다.
+- 세 수집원은 독립적으로 처리합니다. 실패한 자료의 마지막 성공 값과 수집 시각을 보존합니다. 최초 실패는 ‘자료 없음’으로 표시합니다. 금리 또는 마진 수집 실패는 Actions 실패 상태가 되며 FOMC 결정문만 실패한 경우에는 보조 정보 누락으로 처리합니다.
+- FINRA 자료는 통상 익월 셋째 주에 발표됩니다. 차입 전체를 포괄하지 않고 보고 방법 변경의 영향도 있으므로 증감을 매매 신호나 침체 확률로 해석하지 않습니다.
+
+출처: [FRED 하단](https://fred.stlouisfed.org/series/DFEDTARL), [FRED 상단](https://fred.stlouisfed.org/series/DFEDTARU), [FOMC](https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm), [FINRA](https://www.finra.org/rules-guidance/key-topics/margin-accounts/margin-statistics).
+
+추가 테스트: `node --test tests/market-context.test.cjs` (Python 테스트는 기존 discover 명령에 포함됩니다).
+
 FRED의 6개 경제지표를 하루 한 번 수집하는 정적 대시보드입니다. 사용자 로그인은 없으며, 브라우저는 공개 JSON만 읽습니다.
 
 ## 화면의 데이터 구분

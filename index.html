@@ -53,6 +53,44 @@
       <dl id="observation-dates" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs text-slate-400"></dl>
     </section>
 
+    <section class="space-y-3" aria-label="미국 금리와 시장 레버리지">
+      <div>
+        <h2 class="text-lg font-bold">미국 금리 방향 & 주식시장 빚투</h2>
+        <p class="text-xs text-slate-400 mt-1">공식 관측 자료 · 아래 시뮬레이션과 별개이며 침체 위험 점수에는 합산하지 않습니다.</p>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <article class="card p-5 space-y-3">
+          <h3 class="font-bold text-sky-300">연준 기준금리 · 목표 범위</h3>
+          <p id="rate-direction" class="text-lg font-bold">금리 방향 확인 중</p>
+          <p id="rate-range" class="text-3xl font-extrabold">—</p>
+          <p id="rate-date" class="text-xs text-slate-400">금리 관측일: 확인 중</p>
+          <dl class="space-y-2 text-sm">
+            <div><dt class="text-slate-400">마지막 금리 변경</dt><dd id="rate-last-change">—</dd></div>
+            <div><dt class="text-slate-400">최근 12개월 변화 (목표 범위 중간값)</dt><dd id="rate-annual">—</dd></div>
+            <div><dt class="text-slate-400">최근 확인한 FOMC 결정</dt><dd id="rate-decision">—</dd></div>
+          </dl>
+          <p id="rate-status" class="text-xs text-slate-400" role="status">수집 상태 확인 중</p>
+          <div class="relative h-52"><canvas id="chart-policy-rate" role="img" aria-label="미국 기준금리 목표 범위 추이"></canvas></div>
+          <p class="text-xs text-slate-400">방향은 마지막 실제 금리 변경 기준입니다. 동결은 FOMC 결정문이 확인된 경우에만 표시합니다. 다음 결정을 예측하는 지표가 아닙니다.</p>
+          <p class="text-xs"><a class="text-sky-400 underline" href="https://fred.stlouisfed.org/series/DFEDTARL" target="_blank" rel="noopener noreferrer">FRED 하단</a> · <a class="text-sky-400 underline" href="https://fred.stlouisfed.org/series/DFEDTARU" target="_blank" rel="noopener noreferrer">FRED 상단</a> · <a class="text-sky-400 underline" href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noopener noreferrer">FOMC 결정문</a></p>
+        </article>
+        <article class="card p-5 space-y-3">
+          <h3 class="font-bold text-amber-300">미국 빚투 · FINRA 마진 부채</h3>
+          <p id="margin-amount" class="text-2xl font-extrabold">—</p>
+          <p id="margin-month" class="text-xs text-slate-400">발표 기준 월: 확인 중</p>
+          <dl class="grid grid-cols-2 gap-3 text-sm">
+            <div><dt class="text-slate-400">전월 대비</dt><dd id="margin-mom" class="text-lg font-bold">—</dd></div>
+            <div><dt class="text-slate-400">전년 동월 대비</dt><dd id="margin-yoy" class="text-lg font-bold">—</dd></div>
+          </dl>
+          <p id="margin-status" class="text-xs text-slate-400" role="status">수집 상태 확인 중</p>
+          <div class="relative h-52"><canvas id="chart-margin-debt" role="img" aria-label="미국 주식시장 마진 부채 월별 추이"></canvas></div>
+          <p class="text-xs text-slate-400">증권 마진 계좌의 차입 잔액입니다. 모든 투자 차입을 포괄하지 않으며, 증감만으로 상승·하락을 예측할 수 없습니다. 보고 방식 변경도 증감에 영향을 줄 수 있습니다.</p>
+          <p class="text-xs text-slate-400">월별 자료로 통상 다음 달 셋째 주에 발표됩니다. 1십억 달러 = 10억 달러.</p>
+          <a class="text-xs text-sky-400 underline" href="https://www.finra.org/rules-guidance/key-topics/margin-accounts/margin-statistics" target="_blank" rel="noopener noreferrer">FINRA 공식 통계 · 출처</a>
+        </article>
+      </div>
+    </section>
+
     <!-- ===================================================================== -->
     <!-- TAB 1: 현재 사이클 시뮬레이터 -->
     <!-- ===================================================================== -->
@@ -288,6 +326,7 @@
   </div>
 
   <script src="./public/data-state.js"></script>
+  <script src="./public/market-context.js"></script>
   <script>
     let activeSnapshot = null;
     let simulationMode = false;
