@@ -40,7 +40,7 @@ function harness(network, cached, status, storageBlocked = false) {
   const presets = ['live', 'goldilocks', 'tightening', 'recession'].map(key => {
     const el = element(key); el.dataset.preset = key; return el;
   });
-  const document = { getElementById: element, createElement: () => ({ append() {} }),
+  const document = { getElementById: element, createElement: () => ({ style: {}, children: [], setAttribute() {}, append(...items) { this.children.push(...items); } }),
     querySelectorAll: selector => selector === '.preset-btn' ? presets : [] };
   class Chart { constructor(el, options) { this.data = options.data; } update() {} static getChart() {} }
   const context = vm.createContext({ document, Chart, MacroData: M, Date, setTimeout, clearTimeout, AbortController,
@@ -53,20 +53,18 @@ function harness(network, cached, status, storageBlocked = false) {
   return { context, element, run: () => vm.runInContext('loadFredJson()', context), presets };
 }
 
-test('page renders observations, previous score and simulation/restoration without clamping', async () => {
+test('page renders eight risk bars and actual observations without clamping', async () => {
   const data = { ...fixture, updated_at: new Date().toISOString(), latest: { ...fixture.latest, jobless_claims: 600000 }, previous: fixture };
   const h = harness(data, null, { ok: true, attempted_at: data.updated_at });
   await h.run();
-  assert.equal(h.element('slider-claims').value, 600);
+  assert.equal(h.element('risk-bars').children.length, 8);
+  const claims = h.element('risk-bars').children[3];
+  assert.equal(claims.children[1].textContent, '100.0점 · 높음');
+  assert.equal(claims.children[2].children.length, 6);
   assert.equal(h.element('risk-score').textContent, M.score(data.latest));
   assert.equal(h.element('observation-dates').children.length, 8);
   assert.match(h.element('score-change').textContent, /이전 수집값 대비/);
-  h.presets[1].click();
-  assert.match(h.element('view-mode').textContent, /시뮬레이션/);
-  assert.match(h.element('score-change').textContent, /실제 수집값 대비 시뮬레이션/);
-  h.presets[0].click();
   assert.match(h.element('view-mode').textContent, /실제 관측/);
-  assert.equal(h.element('slider-claims').value, 600);
 });
 
 test('offline page uses saved data and distinguishes stale/failed collection', async () => {
@@ -79,10 +77,11 @@ test('offline page uses saved data and distinguishes stale/failed collection', a
   assert.equal(h.element('retry-data').disabled, false);
 });
 
-test('first-visit failure is explicitly a sample; blocked storage does not prevent success', async () => {
+test('first-visit failure has no invented scores; blocked storage does not prevent success', async () => {
   const failed = harness(null, null, null);
   await failed.run();
-  assert.match(failed.element('view-mode').textContent, /예시 시뮬레이션/);
+  assert.match(failed.element('view-mode').textContent, /실제 데이터 없음/);
+  assert.ok(failed.element('risk-bars').children.every(card => card.children[1].textContent === '— · 자료 없음'));
   assert.equal(failed.element('last-updated').textContent, '없음');
   assert.equal(failed.element('risk-score').textContent, '—');
   const success = harness(fixture, null, null, true);

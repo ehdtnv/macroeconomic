@@ -10,8 +10,13 @@
     body { background-color: #0b1120; color: #f1f5f9; font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif; }
     .card { background-color: #131c31; border: 1px solid #23314d; border-radius: 14px; }
     .tab-btn.active { background-color: #0284c7; color: #ffffff; border-color: #38bdf8; }
-    .preset-btn.active { background-color: #1e293b; border-color: #38bdf8; color: #38bdf8; }
-    input[type="range"] { accent-color: #38bdf8; cursor: pointer; }
+    .risk-bars { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:24px 16px; }
+    .risk-item { min-width:0; padding:14px 10px; border:1px solid #334155; border-radius:12px; background:#0b1120; }
+    .risk-plot { position:relative; height:180px; margin:20px 0 10px 24px; border-bottom:1px solid #64748b; background:linear-gradient(to top,#34d3990d 0% 35%,#fbbf240d 35% 52%,#fb923c0d 52% 65%,#fb71850d 65% 100%); }
+    .risk-line { position:absolute; left:0; right:0; border-top:1px dashed #94a3b8; z-index:2; }
+    .risk-line span { position:absolute; right:calc(100% + 5px); top:-8px; font-size:10px; color:#cbd5e1; }
+    .risk-column { position:absolute; bottom:0; left:32%; width:36%; border-radius:6px 6px 0 0; }
+    @media(max-width:640px) { .risk-bars { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; } }
   </style>
 </head>
 <body class="p-4 md:p-8">
@@ -30,7 +35,7 @@
         <!-- 탭 전환 버튼 -->
         <div class="inline-flex rounded-lg bg-slate-900 p-1 border border-slate-800">
           <button id="tab-btn-sim" type="button" class="tab-btn active px-4 py-2 text-sm font-bold rounded-md border border-transparent transition">
-            1. 현재 사이클 시뮬레이터
+            1. 현재 경제 지표
           </button>
           <button id="tab-btn-backtest" type="button" class="tab-btn px-4 py-2 text-sm font-bold rounded-md border border-transparent text-slate-400 hover:text-white transition">
             2. 역사적 시나리오 예시
@@ -56,7 +61,7 @@
     <section class="space-y-3" aria-label="미국 금리와 시장 레버리지">
       <div>
         <h2 class="text-lg font-bold">미국 금리 방향 & 주식시장 빚투</h2>
-        <p class="text-xs text-slate-400 mt-1">종합 위험 점수에 금리 부담 10% · 마진 부채 증가율 10% 반영. 시뮬레이션에서는 두 지표의 최근 수집값을 유지합니다.</p>
+        <p class="text-xs text-slate-400 mt-1">종합 위험 점수에 금리 부담 10% · 마진 부채 증가율 10% 반영.</p>
       </div>
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <article class="card p-5 space-y-3">
@@ -94,28 +99,9 @@
     </section>
 
     <!-- ===================================================================== -->
-    <!-- TAB 1: 현재 사이클 시뮬레이터 -->
+    <!-- TAB 1: 현재 경제 지표 -->
     <!-- ===================================================================== -->
     <main id="view-sim" class="space-y-6">
-      <!-- 시나리오 프리셋 바 -->
-      <div class="card p-4 flex flex-wrap items-center justify-between gap-3">
-        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">시나리오 프리셋 비교:</span>
-        <div class="flex flex-wrap gap-2">
-          <button type="button" data-preset="live" class="preset-btn active px-3.5 py-1.5 text-xs font-bold rounded-lg border border-slate-700 bg-slate-900/60 hover:border-sky-400 transition">
-            최근 수집값으로 복원
-          </button>
-          <button type="button" data-preset="goldilocks" class="preset-btn px-3.5 py-1.5 text-xs font-bold rounded-lg border border-slate-700 bg-slate-900/60 text-slate-300 hover:border-emerald-400 transition">
-            골디락스 확장기
-          </button>
-          <button type="button" data-preset="tightening" class="preset-btn px-3.5 py-1.5 text-xs font-bold rounded-lg border border-slate-700 bg-slate-900/60 text-slate-300 hover:border-amber-400 transition">
-            긴축 쇼크 / 스태그플레이션
-          </button>
-          <button type="button" data-preset="recession" class="preset-btn px-3.5 py-1.5 text-xs font-bold rounded-lg border border-slate-700 bg-slate-900/60 text-slate-300 hover:border-rose-400 transition">
-            경착륙 / 침체 진입
-          </button>
-        </div>
-      </div>
-
       <details class="card p-4 text-sm text-slate-300">
         <summary class="cursor-pointer font-bold">8개 지표 점수 계산 기준 · 초기 규칙 모형</summary>
         <p class="mt-3">금리차 16% · 하이일드 16% · 삼의 법칙 20% · 실업수당 8% · 대출태도 12% · 소비심리 8% · 금리 부담 10% · 마진 부채 증가율 10% = 100%.</p>
@@ -125,7 +111,7 @@
         <p id="score-input-status" class="mt-2 text-amber-300"></p>
       </details>
       <!-- 상단 3열 핵심 요약: 위험 지수 / 국면 전략 / 6축 방사형 차트 -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- 1. 복합 위험 지수 -->
         <div class="card p-6 flex flex-col justify-between">
           <div>
@@ -147,14 +133,6 @@
           <div class="mt-5 pt-4 border-t border-slate-800">
             <div class="text-xs font-bold text-sky-400 mb-1">월가 국면별 자산배분 가이드</div>
             <p id="allocation-guide" class="text-xs text-slate-300 leading-relaxed">-</p>
-          </div>
-        </div>
-
-        <!-- 2. 6대 지표 리스크 밸런스 (방사형 차트) -->
-        <div class="card p-6 flex flex-col items-center justify-center">
-          <h3 class="text-sm font-bold text-slate-300 self-start mb-2">8개 지표별 위험도 (0~100)</h3>
-          <div class="w-full max-w-[280px] aspect-square">
-            <canvas id="radar-chart"></canvas>
           </div>
         </div>
 
@@ -192,81 +170,13 @@
         </div>
       </div>
 
-      <!-- 6대 핵심 지표 슬라이더 제어판 -->
-      <div class="card p-6 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <h2 class="text-base font-bold text-white">최근 수집 지표 & 시뮬레이터</h2>
-          <span class="text-xs text-slate-400">슬라이더를 조절하면 위험 지수와 도미노 단계가 즉시 재계산됩니다</span>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
-          <div class="bg-slate-900/70 border border-slate-800 p-4 rounded-xl">
-            <div class="flex justify-between mb-1.5">
-              <span class="font-semibold text-slate-200">장단기 금리차 (10Y-2Y)</span>
-              <span id="val-t10y2y" class="font-bold text-sky-400">0.00%p</span>
-            </div>
-            <input id="slider-t10y2y" type="range" min="-1.5" max="2.5" step="0.01" value="0.24" class="w-full" />
-            <div class="flex justify-between text-[11px] text-slate-500 mt-1">
-              <span>역전(-1.5%p)</span><span>가중치 16%</span><span>정상(+2.5%p)</span>
-            </div>
-          </div>
-
-          <div class="bg-slate-900/70 border border-slate-800 p-4 rounded-xl">
-            <div class="flex justify-between mb-1.5">
-              <span class="font-semibold text-slate-200">하이일드 스프레드</span>
-              <span id="val-hy" class="font-bold text-sky-400">0.00%p</span>
-            </div>
-            <input id="slider-hy" type="range" min="2.0" max="9.5" step="0.05" value="3.15" class="w-full" />
-            <div class="flex justify-between text-[11px] text-slate-500 mt-1">
-              <span>안정(2.0%p)</span><span>가중치 16%</span><span>경색(9.5%p)</span>
-            </div>
-          </div>
-
-          <div class="bg-slate-900/70 border border-slate-800 p-4 rounded-xl">
-            <div class="flex justify-between mb-1.5">
-              <span class="font-semibold text-slate-200">삼의 법칙 (Sahm Rule)</span>
-              <span id="val-sahm" class="font-bold text-sky-400">0.00%p</span>
-            </div>
-            <input id="slider-sahm" type="range" min="0.0" max="1.2" step="0.01" value="0.23" class="w-full" />
-            <div class="flex justify-between text-[11px] text-slate-500 mt-1">
-              <span>안전(0.0)</span><span>가중치 20% (0.5 발동)</span><span>침체(1.2)</span>
-            </div>
-          </div>
-
-          <div class="bg-slate-900/70 border border-slate-800 p-4 rounded-xl">
-            <div class="flex justify-between mb-1.5">
-              <span class="font-semibold text-slate-200">주간 신규 실업수당 (ICSA)</span>
-              <span id="val-claims" class="font-bold text-sky-400">220천명</span>
-            </div>
-            <input id="slider-claims" type="range" min="180" max="450" step="1" value="220" class="w-full" />
-            <div class="flex justify-between text-[11px] text-slate-500 mt-1">
-              <span>양호(180천)</span><span>가중치 8%</span><span>급증(450천)</span>
-            </div>
-          </div>
-
-          <div class="bg-slate-900/70 border border-slate-800 p-4 rounded-xl">
-            <div class="flex justify-between mb-1.5">
-              <span class="font-semibold text-slate-200">은행 대출태도 (SLOOS)</span>
-              <span id="val-sloos" class="font-bold text-sky-400">12.0%</span>
-            </div>
-            <input id="slider-sloos" type="range" min="-20" max="75" step="0.5" value="12" class="w-full" />
-            <div class="flex justify-between text-[11px] text-slate-500 mt-1">
-              <span>완화(-20%)</span><span>가중치 12%</span><span>강화(+75%)</span>
-            </div>
-          </div>
-
-          <div class="bg-slate-900/70 border border-slate-800 p-4 rounded-xl">
-            <div class="flex justify-between mb-1.5">
-              <span class="font-semibold text-slate-200">미시간대 소비자심리</span>
-              <span id="val-sent" class="font-bold text-sky-400">71.0</span>
-            </div>
-            <input id="slider-sent" type="range" min="45" max="105" step="0.5" value="71" class="w-full" />
-            <div class="flex justify-between text-[11px] text-slate-500 mt-1">
-              <span>위축(45)</span><span>가중치 8%</span><span>낙관(105)</span>
-            </div>
-          </div>
-        </div>
-      </div>
+      <section class="card p-5 space-y-4" aria-label="지표별 위험도">
+        <h2 class="font-bold text-lg">8개 지표별 위험도 (0~100점)</h2>
+        <p class="text-sm text-slate-400">가중치 적용 전 위험도입니다. 점선은 35 · 52 · 65점 경계이며, 막대 색과 구간 이름으로 현재 위치를 표시합니다.</p>
+        <div class="flex flex-wrap gap-4 text-xs"><span style="color:#34d399">● 낮음: 35점 미만</span><span style="color:#fbbf24">● 주의: 35~52점 미만</span><span style="color:#fb923c">● 경고: 52~65점 미만</span><span style="color:#fb7185">● 높음: 65점 이상</span></div>
+        <div id="risk-bars" class="risk-bars"></div>
+        <p class="text-xs text-slate-400">구간 경계는 비교를 돕는 초기 규칙입니다. 개별 지표의 침체 판정 기준이나 침체 확률을 의미하지 않습니다.</p>
+      </section>
 
       <section class="card p-5 space-y-2" aria-label="점수 변화 설명">
         <h2 class="font-bold">점수 변화와 지표별 기여</h2>
@@ -339,82 +249,58 @@
   <script src="./public/market-context.js"></script>
   <script>
     let activeSnapshot = null;
-    let simulationMode = false;
     let loadingData = false;
     const CACHE_KEY = 'macro-radar-snapshot-v1';
-    // 초기값은 실제 데이터가 없는 경우에만 사용하는 예시입니다.
-    // 1. 기본 상태 데이터
-    let liveData = {
-      t10y2y: 0.24,
-      hy_spread: 3.15,
-      sahm_rule: 0.23,
-      jobless_claims: 221000,
-      sloos: 12.5,
-      sentiment: 71.8
-    };
+    let liveData = {};
 
-    const PRESETS = {
-      goldilocks: { t10y2y: 1.15, hy_spread: 2.75, sahm_rule: 0.05, jobless_claims: 198000, sloos: -5.0, sentiment: 88.0 },
-      tightening: { t10y2y: -0.45, hy_spread: 4.30, sahm_rule: 0.34, jobless_claims: 248000, sloos: 36.0, sentiment: 61.5 },
-      recession:  { t10y2y: 0.65, hy_spread: 6.80, sahm_rule: 0.68, jobless_claims: 345000, sloos: 58.0, sentiment: 52.0 }
-    };
-
-    const sliders = {
-      t10y2y: document.getElementById('slider-t10y2y'),
-      hy: document.getElementById('slider-hy'),
-      sahm: document.getElementById('slider-sahm'),
-      claims: document.getElementById('slider-claims'),
-      sloos: document.getElementById('slider-sloos'),
-      sent: document.getElementById('slider-sent')
-    };
-
-    // 2. 방사형 차트 초기화
-    const radarChart = new Chart(document.getElementById('radar-chart'), {
-      type: 'radar',
-      data: {
-        labels: MacroData.METRICS.map(item => item[1]),
-        datasets: [{
-          label: '위험도',
-          data: [null, null, null, null, null, null, null, null],
-          backgroundColor: 'rgba(56, 189, 248, 0.2)',
-          borderColor: '#38bdf8',
-          pointBackgroundColor: '#38bdf8',
-          borderWidth: 2
-        }]
-      },
-      options: {
-        scales: {
-          r: {
-            min: 0, max: 100,
-            ticks: { display: false },
-            grid: { color: '#334155' },
-            angleLines: { color: '#334155' },
-            pointLabels: { color: '#cbd5e1', font: { size: 11, weight: 'bold' } }
-          }
-        },
-        plugins: { legend: { display: false } }
+    function renderRiskBars(values) {
+      const container = document.getElementById('risk-bars');
+      container.replaceChildren();
+      for (const item of MacroData.breakdown(values)) {
+        const risk = item.risk;
+        const band = risk === null ? ['자료 없음', '#94a3b8'] : risk < 35 ? ['낮음', '#34d399'] : risk < 52 ? ['주의', '#fbbf24'] : risk < 65 ? ['경고', '#fb923c'] : ['높음', '#fb7185'];
+        const card = document.createElement('article');
+        card.className = 'risk-item';
+        const title = document.createElement('h3');
+        title.className = 'text-sm font-bold';
+        title.textContent = item.label;
+        const status = document.createElement('p');
+        status.className = 'text-lg font-bold mt-2';
+        status.style.color = band[1];
+        status.textContent = risk === null ? '— · 자료 없음' : `${risk.toFixed(1)}점 · ${band[0]}`;
+        const plot = document.createElement('div');
+        plot.className = 'risk-plot';
+        plot.setAttribute('aria-hidden', 'true');
+        for (const threshold of [0, 35, 52, 65, 100]) {
+          const line = document.createElement('div');
+          line.className = 'risk-line';
+          line.style.bottom = `${threshold}%`;
+          const label = document.createElement('span');
+          label.textContent = threshold;
+          line.append(label);
+          plot.append(line);
+        }
+        if (risk !== null) {
+          const bar = document.createElement('div');
+          bar.className = 'risk-column';
+          bar.style.height = `${risk}%`;
+          bar.style.backgroundColor = band[1];
+          plot.append(bar);
+        }
+        const weight = document.createElement('p');
+        weight.className = 'text-xs text-slate-400';
+        weight.textContent = `가중치 ${(item.weight * 100).toFixed(0)}% · 기여 ${item.points === null ? '—' : item.points.toFixed(1)}점`;
+        card.append(title, status, plot, weight);
+        container.append(card);
       }
-    });
+    }
 
     // 3. 점수 및 도미노 단계 실시간 계산
     function recalculate() {
-      const t10y2y = parseFloat(sliders.t10y2y.value);
-      const hy = parseFloat(sliders.hy.value);
-      const sahm = parseFloat(sliders.sahm.value);
-      const claims = parseFloat(sliders.claims.value);
-      const sloos = parseFloat(sliders.sloos.value);
-      const sent = parseFloat(sliders.sent.value);
-
-      document.getElementById('val-t10y2y').textContent = `${t10y2y.toFixed(2)}%p`;
-      document.getElementById('val-hy').textContent = `${hy.toFixed(2)}%p`;
-      document.getElementById('val-sahm').textContent = `${sahm.toFixed(2)}%p`;
-      document.getElementById('val-claims').textContent = `${claims}천명`;
-      document.getElementById('val-sloos').textContent = `${sloos.toFixed(1)}%`;
-      document.getElementById('val-sent').textContent = `${sent.toFixed(1)}`;
-
-      const values = { ...liveData, t10y2y, hy_spread: hy, sahm_rule: sahm, jobless_claims: claims * 1000, sloos, sentiment: sent };
-      radarChart.data.datasets[0].data = MacroData.breakdown(values).map(item => item.risk);
-      radarChart.update('none');
+      const values = liveData;
+      const { t10y2y, hy_spread: hy, sahm_rule: sahm, sloos } = values;
+      const claims = values.jobless_claims / 1000;
+      renderRiskBars(values);
       const score = MacroData.score(values);
       renderScoreChange(values);
 
@@ -450,6 +336,10 @@
         guide.textContent = '주식 비중 20% 이하 축소, 미국 국채·달러·금 등 안전자산 방어 포트폴리오 전환';
       }
 
+      if (!MacroData.validValues(values)) {
+        for (let i = 1; i <= 4; i++) updateStepBox(`step-${i}`, `step-${i}-status`, '자료 없음', false);
+        return;
+      }
       // 4단계 도미노 상태 갱신
       updateStepBox('step-1', 'step-1-status', t10y2y < 0 ? '역전 경고' : (t10y2y < 0.4 ? '주의(평탄화)' : '정상'), t10y2y < 0);
       updateStepBox('step-2', 'step-2-status', sloos > 25 ? '여신 긴축' : (sloos > 10 ? '경계' : '정상'), sloos > 25);
@@ -470,29 +360,13 @@
       }
     }
 
-    function applyValues(d) {
-      const entries = { t10y2y: d.t10y2y, hy: d.hy_spread, sahm: d.sahm_rule,
-        claims: d.jobless_claims / 1000, sloos: d.sloos, sent: d.sentiment };
-      for (const [key, value] of Object.entries(entries)) {
-        const slider = sliders[key];
-        // 실제 관측값이 기본 범위를 벗어나도 잘라내지 않습니다.
-        slider.min = Math.min(Number(slider.min), value);
-        slider.max = Math.max(Number(slider.max), value);
-        slider.step = 'any';
-        slider.value = value;
-      }
-      recalculate();
-    }
-
     function formatTime(value) {
       return new Date(value).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' });
     }
 
     function renderScoreChange(values) {
-      document.getElementById('view-mode').textContent = simulationMode
-        ? '시뮬레이션 · 실제 관측값이 아닙니다'
-        : (activeSnapshot ? '실제 관측 데이터 · 최근 수집값' : '예시 시뮬레이션 · 실제 데이터 없음');
-      const previous = simulationMode ? activeSnapshot : activeSnapshot?.previous;
+      document.getElementById('view-mode').textContent = activeSnapshot ? '실제 관측 데이터 · 최근 수집값' : '실제 데이터 없음';
+      const previous = activeSnapshot?.previous;
       const list = document.getElementById('score-contributions');
       list.replaceChildren();
       const label = document.getElementById('score-change');
@@ -501,7 +375,7 @@
       const signed = n => `${n > 0 ? '+' : ''}${n.toFixed(1)}`;
       const comparable = before !== null && after !== null;
       label.textContent = comparable
-        ? `${simulationMode ? '최근 실제 수집값 대비 시뮬레이션' : '이전 수집값 대비'}: ${before} → ${after}점 (${signed(after - before)}점). 비교 기준: ${formatTime(previous.updated_at)} (한국시간)`
+        ? `이전 수집값 대비: ${before} → ${after}점 (${signed(after - before)}점). 비교 기준: ${formatTime(previous.updated_at)} (한국시간)`
         : '8개 지표가 모두 있는 이전 수집값이 없어 변화량은 비교하지 않습니다. 아래는 현재 점수 기여도입니다.';
       const changes = comparable ? MacroData.changes(values, previous.latest) : [];
       for (const item of MacroData.breakdown(values)) {
@@ -565,7 +439,6 @@
         const network = dataResult.status === 'fulfilled' ? dataResult.value : null;
         const status = statusResult.status === 'fulfilled' ? statusResult.value : null;
         activeSnapshot = MacroData.selectSnapshot(network, MacroData.selectSnapshot(activeSnapshot, cached));
-        simulationMode = false;
         const notices = ['매일 오전 8시(한국시간) 수집 시도. 관측 날짜는 지표별로 다릅니다.'];
         const statusLabel = document.getElementById('data-status');
         const dates = document.getElementById('observation-dates');
@@ -610,13 +483,12 @@
           warning = true;
           statusLabel.textContent = '실제 데이터 없음';
           document.getElementById('last-updated').textContent = '없음';
-          notices.push('데이터를 불러오지 못해 예시 값으로 시뮬레이션합니다. 실제 경제 상황을 나타내지 않습니다.');
+          notices.push('데이터를 불러오지 못했습니다. 실제 자료가 확보되면 점수와 지표를 표시합니다.');
         }
         if (warning && activeSnapshot) statusLabel.textContent = '이전 데이터 표시 · 갱신 확인 필요';
         statusLabel.className = warning ? 'text-amber-400 font-semibold' : 'text-emerald-400 font-semibold';
         document.getElementById('data-notice').textContent = notices.join(' ');
-        document.querySelectorAll('.preset-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.preset === 'live'));
-        applyValues(liveData);
+        recalculate();
       } finally {
         loadingData = false;
         button.disabled = false;
@@ -680,22 +552,6 @@
     };
 
     // 이벤트 리스너 연결
-    Object.values(sliders).forEach(el => el.addEventListener('input', () => {
-      simulationMode = true;
-      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
-      recalculate();
-    }));
-
-    document.querySelectorAll('.preset-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        const key = btn.dataset.preset;
-        simulationMode = key !== 'live';
-        applyValues(key === 'live' ? liveData : PRESETS[key]);
-      });
-    });
-
     document.getElementById('tab-btn-sim').addEventListener('click', () => {
       document.getElementById('view-sim').classList.remove('hidden');
       document.getElementById('view-backtest').classList.add('hidden');
