@@ -23,7 +23,7 @@
           <span class="px-2.5 py-0.5 text-xs font-bold bg-sky-500/20 text-sky-400 border border-sky-500/30 rounded">DAILY RADAR</span>
           <h1 class="text-2xl font-extrabold tracking-tight text-white">미국 거시경제 사이클 & 침체 판독기</h1>
         </div>
-        <p class="text-sm text-slate-400 mt-1">FRED 공식 시계열 데이터 기반 6대 선행·동행 지표 종합 진단 및 역사적 시나리오 예시</p>
+        <p class="text-sm text-slate-400 mt-1">FRED 공식 시계열 데이터 기반 8개 위험 지표 종합 진단 및 역사적 시나리오 예시</p>
       </div>
 
       <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
@@ -56,7 +56,7 @@
     <section class="space-y-3" aria-label="미국 금리와 시장 레버리지">
       <div>
         <h2 class="text-lg font-bold">미국 금리 방향 & 주식시장 빚투</h2>
-        <p class="text-xs text-slate-400 mt-1">공식 관측 자료 · 아래 시뮬레이션과 별개이며 침체 위험 점수에는 합산하지 않습니다.</p>
+        <p class="text-xs text-slate-400 mt-1">종합 위험 점수에 금리 부담 10% · 마진 부채 증가율 10% 반영. 시뮬레이션에서는 두 지표의 최근 수집값을 유지합니다.</p>
       </div>
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <article class="card p-5 space-y-3">
@@ -69,6 +69,7 @@
             <div><dt class="text-slate-400">최근 12개월 변화 (목표 범위 중간값)</dt><dd id="rate-annual">—</dd></div>
             <div><dt class="text-slate-400">최근 확인한 FOMC 결정</dt><dd id="rate-decision">—</dd></div>
           </dl>
+          <p id="policy-contribution" class="text-sm text-sky-300">금리 점수 계산 중</p>
           <p id="rate-status" class="text-xs text-slate-400" role="status">수집 상태 확인 중</p>
           <div class="relative h-52"><canvas id="chart-policy-rate" role="img" aria-label="미국 기준금리 목표 범위 추이"></canvas></div>
           <p class="text-xs text-slate-400">방향은 마지막 실제 금리 변경 기준입니다. 동결은 FOMC 결정문이 확인된 경우에만 표시합니다. 다음 결정을 예측하는 지표가 아닙니다.</p>
@@ -82,6 +83,7 @@
             <div><dt class="text-slate-400">전월 대비</dt><dd id="margin-mom" class="text-lg font-bold">—</dd></div>
             <div><dt class="text-slate-400">전년 동월 대비</dt><dd id="margin-yoy" class="text-lg font-bold">—</dd></div>
           </dl>
+          <p id="margin-contribution" class="text-sm text-amber-300">빚투 점수 계산 중</p>
           <p id="margin-status" class="text-xs text-slate-400" role="status">수집 상태 확인 중</p>
           <div class="relative h-52"><canvas id="chart-margin-debt" role="img" aria-label="미국 주식시장 마진 부채 월별 추이"></canvas></div>
           <p class="text-xs text-slate-400">증권 마진 계좌의 차입 잔액입니다. 모든 투자 차입을 포괄하지 않으며, 증감만으로 상승·하락을 예측할 수 없습니다. 보고 방식 변경도 증감에 영향을 줄 수 있습니다.</p>
@@ -114,6 +116,14 @@
         </div>
       </div>
 
+      <details class="card p-4 text-sm text-slate-300">
+        <summary class="cursor-pointer font-bold">8개 지표 점수 계산 기준 · 초기 규칙 모형</summary>
+        <p class="mt-3">금리차 16% · 하이일드 16% · 삼의 법칙 20% · 실업수당 8% · 대출태도 12% · 소비심리 8% · 금리 부담 10% · 마진 부채 증가율 10% = 100%.</p>
+        <p class="mt-2">금리 부담 위험도 = 70 × (목표금리 상단 ÷ 6) + 30 × (최근 12개월 금리 변화(%p) ÷ 2). 금리 수준이 높거나 연간 인상 폭이 클수록 올라가며, 인하는 부담을 낮추는 방향입니다. 경기 악화로 인한 인하 위험까지 설명하는 지표는 아닙니다.</p>
+        <p class="mt-2">마진 부채 위험도 = (전년 동월 증가율(%) + 20) ÷ 60 × 100. −20% 이하 0점, +40% 이상 100점이며 중간은 선형 계산합니다. 차입 확대를 측정하며 급격한 청산 위험을 별도로 측정하지 않습니다.</p>
+        <p class="mt-2">각 위험도는 0~100으로 제한한 뒤 가중 합산합니다. 8개 입력이 모두 있어야 종합 점수를 표시합니다. 가중치·정규화·단계 경계는 백테스트로 검증되지 않은 초기 가정이며 침체 확률이 아닙니다. 이전 6개 지표 모형의 점수와 직접 비교하지 않습니다.</p>
+        <p id="score-input-status" class="mt-2 text-amber-300"></p>
+      </details>
       <!-- 상단 3열 핵심 요약: 위험 지수 / 국면 전략 / 6축 방사형 차트 -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- 1. 복합 위험 지수 -->
@@ -121,7 +131,7 @@
           <div>
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold uppercase tracking-wider text-slate-400">복합 침체 위험 지수</span>
-              <span class="text-xs text-slate-500">임계선: 65점</span>
+              <span class="text-xs text-slate-500">초기 규칙 경계: 65점</span>
             </div>
             <div class="mt-3 flex items-baseline gap-2">
               <span id="risk-score" class="text-6xl font-black text-white">--</span>
@@ -142,7 +152,7 @@
 
         <!-- 2. 6대 지표 리스크 밸런스 (방사형 차트) -->
         <div class="card p-6 flex flex-col items-center justify-center">
-          <h3 class="text-sm font-bold text-slate-300 self-start mb-2">6대 지표별 위험 기여도 (0~100)</h3>
+          <h3 class="text-sm font-bold text-slate-300 self-start mb-2">8개 지표별 위험도 (0~100)</h3>
           <div class="w-full max-w-[280px] aspect-square">
             <canvas id="radar-chart"></canvas>
           </div>
@@ -197,7 +207,7 @@
             </div>
             <input id="slider-t10y2y" type="range" min="-1.5" max="2.5" step="0.01" value="0.24" class="w-full" />
             <div class="flex justify-between text-[11px] text-slate-500 mt-1">
-              <span>역전(-1.5%p)</span><span>가중치 20%</span><span>정상(+2.5%p)</span>
+              <span>역전(-1.5%p)</span><span>가중치 16%</span><span>정상(+2.5%p)</span>
             </div>
           </div>
 
@@ -208,7 +218,7 @@
             </div>
             <input id="slider-hy" type="range" min="2.0" max="9.5" step="0.05" value="3.15" class="w-full" />
             <div class="flex justify-between text-[11px] text-slate-500 mt-1">
-              <span>안정(2.0%p)</span><span>가중치 20%</span><span>경색(9.5%p)</span>
+              <span>안정(2.0%p)</span><span>가중치 16%</span><span>경색(9.5%p)</span>
             </div>
           </div>
 
@@ -219,7 +229,7 @@
             </div>
             <input id="slider-sahm" type="range" min="0.0" max="1.2" step="0.01" value="0.23" class="w-full" />
             <div class="flex justify-between text-[11px] text-slate-500 mt-1">
-              <span>안전(0.0)</span><span>가중치 25% (0.5 발동)</span><span>침체(1.2)</span>
+              <span>안전(0.0)</span><span>가중치 20% (0.5 발동)</span><span>침체(1.2)</span>
             </div>
           </div>
 
@@ -230,7 +240,7 @@
             </div>
             <input id="slider-claims" type="range" min="180" max="450" step="1" value="220" class="w-full" />
             <div class="flex justify-between text-[11px] text-slate-500 mt-1">
-              <span>양호(180천)</span><span>가중치 10%</span><span>급증(450천)</span>
+              <span>양호(180천)</span><span>가중치 8%</span><span>급증(450천)</span>
             </div>
           </div>
 
@@ -241,7 +251,7 @@
             </div>
             <input id="slider-sloos" type="range" min="-20" max="75" step="0.5" value="12" class="w-full" />
             <div class="flex justify-between text-[11px] text-slate-500 mt-1">
-              <span>완화(-20%)</span><span>가중치 15%</span><span>강화(+75%)</span>
+              <span>완화(-20%)</span><span>가중치 12%</span><span>강화(+75%)</span>
             </div>
           </div>
 
@@ -252,7 +262,7 @@
             </div>
             <input id="slider-sent" type="range" min="45" max="105" step="0.5" value="71" class="w-full" />
             <div class="flex justify-between text-[11px] text-slate-500 mt-1">
-              <span>위축(45)</span><span>가중치 10%</span><span>낙관(105)</span>
+              <span>위축(45)</span><span>가중치 8%</span><span>낙관(105)</span>
             </div>
           </div>
         </div>
@@ -362,10 +372,10 @@
     const radarChart = new Chart(document.getElementById('radar-chart'), {
       type: 'radar',
       data: {
-        labels: ['금리차', '하이일드', '삼의법칙', '실업수당', '대출태도', '소비심리'],
+        labels: MacroData.METRICS.map(item => item[1]),
         datasets: [{
           label: '위험도',
-          data: [30, 20, 35, 20, 35, 45],
+          data: [null, null, null, null, null, null, null, null],
           backgroundColor: 'rgba(56, 189, 248, 0.2)',
           borderColor: '#38bdf8',
           pointBackgroundColor: '#38bdf8',
@@ -402,18 +412,23 @@
       document.getElementById('val-sloos').textContent = `${sloos.toFixed(1)}%`;
       document.getElementById('val-sent').textContent = `${sent.toFixed(1)}`;
 
-      const values = { t10y2y, hy_spread: hy, sahm_rule: sahm, jobless_claims: claims * 1000, sloos, sentiment: sent };
+      const values = { ...liveData, t10y2y, hy_spread: hy, sahm_rule: sahm, jobless_claims: claims * 1000, sloos, sentiment: sent };
       radarChart.data.datasets[0].data = MacroData.breakdown(values).map(item => item.risk);
       radarChart.update('none');
       const score = MacroData.score(values);
       renderScoreChange(values);
 
-      document.getElementById('risk-score').textContent = score;
+      document.getElementById('risk-score').textContent = score === null ? '—' : score;
       const badge = document.getElementById('regime-badge');
       const desc = document.getElementById('regime-desc');
       const guide = document.getElementById('allocation-guide');
 
-      if (score < 35) {
+      if (score === null) {
+        badge.textContent = '종합 점수 계산 대기';
+        badge.className = 'mt-4 inline-block px-3.5 py-1.5 rounded-full text-sm font-bold bg-slate-800 text-amber-300';
+        desc.textContent = '금리 또는 마진 부채 등 점수 입력이 부족합니다. 누락 값을 0점으로 처리하지 않습니다.';
+        guide.textContent = '데이터가 모두 확보되면 8개 지표 종합 점수를 표시합니다.';
+      } else if (score < 35) {
         badge.textContent = '1국면: 경기 확장기 (Expansion)';
         badge.className = 'mt-4 inline-block px-3.5 py-1.5 rounded-full text-sm font-bold bg-emerald-500/20 text-emerald-400';
         desc.textContent = '신용 시장과 고용이 모두 탄탄한 골디락스 구간입니다. 기업 이익 성장이 주가를 견인합니다.';
@@ -481,19 +496,28 @@
       const list = document.getElementById('score-contributions');
       list.replaceChildren();
       const label = document.getElementById('score-change');
-      if (!MacroData.validSnapshot(previous)) {
-        label.textContent = '비교할 이전 수집값이 없습니다. 실제 데이터 수집 후 비교가 표시됩니다.';
-        return;
-      }
-      const before = MacroData.score(previous.latest);
+      const before = MacroData.validSnapshot(previous) ? MacroData.score(previous.latest) : null;
       const after = MacroData.score(values);
       const signed = n => `${n > 0 ? '+' : ''}${n.toFixed(1)}`;
-      label.textContent = `${simulationMode ? '최근 실제 수집값 대비 시뮬레이션' : '이전 수집값 대비'}: ${before} → ${after}점 (${signed(after - before)}점). 비교 기준: ${formatTime(previous.updated_at)} (한국시간)`;
-      for (const item of MacroData.changes(values, previous.latest)) {
+      const comparable = before !== null && after !== null;
+      label.textContent = comparable
+        ? `${simulationMode ? '최근 실제 수집값 대비 시뮬레이션' : '이전 수집값 대비'}: ${before} → ${after}점 (${signed(after - before)}점). 비교 기준: ${formatTime(previous.updated_at)} (한국시간)`
+        : '8개 지표가 모두 있는 이전 수집값이 없어 변화량은 비교하지 않습니다. 아래는 현재 점수 기여도입니다.';
+      const changes = comparable ? MacroData.changes(values, previous.latest) : [];
+      for (const item of MacroData.breakdown(values)) {
         const li = document.createElement('li');
-        li.textContent = `${item.label}: ${signed(item.delta)}점`;
+        const contribution = item.points === null ? '자료 부족' : `${item.points.toFixed(1)} / ${(item.weight * 100).toFixed(0)}점`;
+        const delta = changes.find(change => change.key === item.key)?.delta;
+        li.textContent = `${item.label}: ${contribution}${comparable ? ` (변화 ${signed(delta)}점)` : ''}`;
         list.append(li);
+        if (item.key === 'policy_upper') document.getElementById('policy-contribution').textContent = `종합 점수 기여: ${contribution}`;
+        if (item.key === 'margin_yoy') document.getElementById('margin-contribution').textContent = `종합 점수 기여: ${contribution}`;
       }
+      const inputs = activeSnapshot?.score_inputs;
+      const old = ['rates', 'margin'].some(key => inputs?.[key]?.ok !== true || !Number.isFinite(Date.parse(inputs[key].updated_at)) || Date.now() - Date.parse(inputs[key].updated_at) > 36 * 3600000);
+      document.getElementById('score-input-status').textContent = after === null
+        ? '일부 입력이 없어 종합 점수를 계산하지 않습니다.'
+        : old ? '금리·마진 부채의 최근 수집 상태를 확인할 수 없거나 이전 자료를 사용한 점수입니다.' : '금리·마진 부채의 최근 성공 수집값을 점수에 반영했습니다.';
     }
 
     // 4. 실시간 FRED JSON 로드
@@ -572,7 +596,7 @@
             const definition = document.createElement('dd');
             term.textContent = name;
             const date = liveData[`${key}_date`];
-            definition.textContent = `관측 기준: ${typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : '날짜 없음'}`;
+            definition.textContent = key === 'margin_yoy' ? `기준 월: ${typeof date === 'string' ? date.slice(0, 7) : '날짜 없음'}` : `관측 기준: ${typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : '날짜 없음'}`;
             row.append(term, definition);
             dates.append(row);
           }
