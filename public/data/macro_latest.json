@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-06T08:26:33.685579+00:00",
+  "updated_at": "2026-12-06T08:28:41.327596+00:00",
   "legacy_risk_score": 25,
   "risk_score": 32,
   "score_model": "eight-factor-v2",
@@ -1461,7 +1461,7 @@
     ]
   },
   "previous": {
-    "updated_at": "2026-12-06T08:13:53.561425+00:00",
+    "updated_at": "2026-12-06T08:26:33.685579+00:00",
     "latest": {
       "t10y2y": 0.22,
       "t10y2y_date": "2026-12-04",
@@ -1474,7 +1474,12 @@
       "sloos": 1.7,
       "sloos_date": "2026-10-01",
       "sentiment": 48.0,
-      "sentiment_date": "2026-10-01"
+      "sentiment_date": "2026-10-01",
+      "policy_upper": 4.0,
+      "policy_annual_delta": 0.0,
+      "margin_yoy": 22.36346094382311,
+      "policy_upper_date": "2026-12-05",
+      "margin_yoy_date": "2026-10-01"
     }
   },
   "score_contributions": {
@@ -1487,15 +1492,15 @@
     "policy_upper": 4.666666666666667,
     "margin_yoy": 7.060576823970519
   },
-  "score_updated_at": "2026-12-06T08:26:33.768758+00:00",
+  "score_updated_at": "2026-12-06T08:28:41.397584+00:00",
   "score_inputs": {
     "rates": {
       "ok": true,
-      "updated_at": "2026-12-06T08:26:33.768758+00:00"
+      "updated_at": "2026-12-06T08:28:41.397584+00:00"
     },
     "margin": {
       "ok": true,
-      "updated_at": "2026-12-06T08:26:33.768758+00:00"
+      "updated_at": "2026-12-06T08:28:41.397584+00:00"
     }
   }
 }
