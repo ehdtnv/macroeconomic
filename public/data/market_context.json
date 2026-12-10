@@ -1,10 +1,10 @@
 {
-  "checked_at": "2026-12-09T07:33:17.782293+00:00",
+  "checked_at": "2026-12-10T11:09:35.075265+00:00",
   "rates": {
     "ok": true,
-    "updated_at": "2026-12-09T07:33:17.782293+00:00",
+    "updated_at": "2026-12-10T11:09:35.075265+00:00",
     "data": {
-      "as_of": "2026-12-08",
+      "as_of": "2026-12-09",
       "lower": 3.75,
       "upper": 4.0,
       "last_change": {
@@ -16,11 +16,6 @@
       },
       "annual_delta_pp": 0.0,
       "history": [
-        {
-          "date": "2024-12-08",
-          "lower": 4.5,
-          "upper": 4.75
-        },
         {
           "date": "2024-12-09",
           "lower": 4.5,
@@ -3670,6 +3665,11 @@
           "date": "2026-12-08",
           "lower": 3.75,
           "upper": 4.0
+        },
+        {
+          "date": "2026-12-09",
+          "lower": 3.75,
+          "upper": 4.0
         }
       ],
       "recent_changes": [
@@ -3738,7 +3738,7 @@
   },
   "margin": {
     "ok": true,
-    "updated_at": "2026-12-09T07:33:17.782293+00:00",
+    "updated_at": "2026-12-10T11:09:35.075265+00:00",
     "data": {
       "as_of": "2026-10",
       "debt_millions_usd": 1448360.0,
@@ -3804,11 +3804,11 @@
   },
   "decision": {
     "ok": true,
-    "updated_at": "2026-12-09T07:33:17.782293+00:00",
+    "updated_at": "2026-12-10T11:09:35.075265+00:00",
     "data": {
-      "date": "2026-10-28",
-      "action": "hold",
-      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261028a.htm"
+      "date": "2026-12-09",
+      "action": "hike",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm"
     }
   }
 }
