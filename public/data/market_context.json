@@ -1,31 +1,21 @@
 {
-  "checked_at": "2026-12-11T11:57:20.566156+00:00",
+  "checked_at": "2026-12-12T12:13:37.788534+00:00",
   "rates": {
     "ok": true,
-    "updated_at": "2026-12-11T11:57:20.566156+00:00",
+    "updated_at": "2026-12-12T12:13:37.788534+00:00",
     "data": {
-      "as_of": "2026-12-09",
-      "lower": 3.75,
-      "upper": 4.0,
+      "as_of": "2026-12-11",
+      "lower": 4.0,
+      "upper": 4.25,
       "last_change": {
-        "date": "2026-09-17",
-        "lower": 3.75,
-        "upper": 4.0,
+        "date": "2026-12-10",
+        "lower": 4.0,
+        "upper": 4.25,
         "delta_pp": 0.25,
         "direction": "hike"
       },
-      "annual_delta_pp": 0.0,
+      "annual_delta_pp": 0.5,
       "history": [
-        {
-          "date": "2024-12-09",
-          "lower": 4.5,
-          "upper": 4.75
-        },
-        {
-          "date": "2024-12-10",
-          "lower": 4.5,
-          "upper": 4.75
-        },
         {
           "date": "2024-12-11",
           "lower": 4.5,
@@ -3670,16 +3660,19 @@
           "date": "2026-12-09",
           "lower": 3.75,
           "upper": 4.0
+        },
+        {
+          "date": "2026-12-10",
+          "lower": 4.0,
+          "upper": 4.25
+        },
+        {
+          "date": "2026-12-11",
+          "lower": 4.0,
+          "upper": 4.25
         }
       ],
       "recent_changes": [
-        {
-          "date": "2023-07-27",
-          "lower": 5.25,
-          "upper": 5.5,
-          "delta_pp": 0.25,
-          "direction": "hike"
-        },
         {
           "date": "2024-09-19",
           "lower": 4.75,
@@ -3728,6 +3721,13 @@
           "upper": 4.0,
           "delta_pp": 0.25,
           "direction": "hike"
+        },
+        {
+          "date": "2026-12-10",
+          "lower": 4.0,
+          "upper": 4.25,
+          "delta_pp": 0.25,
+          "direction": "hike"
         }
       ],
       "source_urls": [
@@ -3738,7 +3738,7 @@
   },
   "margin": {
     "ok": true,
-    "updated_at": "2026-12-11T11:57:20.566156+00:00",
+    "updated_at": "2026-12-12T12:13:37.788534+00:00",
     "data": {
       "as_of": "2026-11",
       "debt_millions_usd": 1360714.0,
@@ -3804,7 +3804,7 @@
   },
   "decision": {
     "ok": true,
-    "updated_at": "2026-12-11T11:57:20.566156+00:00",
+    "updated_at": "2026-12-12T12:13:37.788534+00:00",
     "data": {
       "date": "2026-12-09",
       "action": "hike",
