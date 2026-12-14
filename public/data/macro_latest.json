@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-13T09:55:38.891388+00:00",
+  "updated_at": "2026-12-14T10:33:40.272679+00:00",
   "legacy_risk_score": 27,
   "risk_score": 33,
   "score_model": "eight-factor-v2",
@@ -19,7 +19,7 @@
     "policy_upper": 4.25,
     "policy_annual_delta": 0.5,
     "margin_yoy": 12.055543797727285,
-    "policy_upper_date": "2026-12-12",
+    "policy_upper_date": "2026-12-13",
     "margin_yoy_date": "2026-11-01"
   },
   "history": {
@@ -1461,7 +1461,7 @@
     ]
   },
   "previous": {
-    "updated_at": "2026-12-12T12:13:37.708709+00:00",
+    "updated_at": "2026-12-13T09:55:38.891388+00:00",
     "latest": {
       "t10y2y": 0.14,
       "t10y2y_date": "2026-12-11",
@@ -1478,7 +1478,7 @@
       "policy_upper": 4.25,
       "policy_annual_delta": 0.5,
       "margin_yoy": 12.055543797727285,
-      "policy_upper_date": "2026-12-11",
+      "policy_upper_date": "2026-12-12",
       "margin_yoy_date": "2026-11-01"
     }
   },
@@ -1492,15 +1492,15 @@
     "policy_upper": 5.708333333333334,
     "margin_yoy": 5.342590632954547
   },
-  "score_updated_at": "2026-12-13T09:55:38.948497+00:00",
+  "score_updated_at": "2026-12-14T10:33:40.366372+00:00",
   "score_inputs": {
     "rates": {
       "ok": true,
-      "updated_at": "2026-12-13T09:55:38.948497+00:00"
+      "updated_at": "2026-12-14T10:33:40.366372+00:00"
     },
     "margin": {
       "ok": true,
-      "updated_at": "2026-12-13T09:55:38.948497+00:00"
+      "updated_at": "2026-12-14T10:33:40.366372+00:00"
     }
   }
 }
