@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-19T01:56:34.504007+00:00",
+  "updated_at": "2026-12-20T01:44:08.822595+00:00",
   "legacy_risk_score": 26,
   "risk_score": 32,
   "score_model": "eight-factor-v2",
@@ -19,7 +19,7 @@
     "policy_upper": 4.25,
     "policy_annual_delta": 0.5,
     "margin_yoy": 12.055543797727285,
-    "policy_upper_date": "2026-12-18",
+    "policy_upper_date": "2026-12-19",
     "margin_yoy_date": "2026-11-01"
   },
   "history": {
@@ -1461,24 +1461,24 @@
     ]
   },
   "previous": {
-    "updated_at": "2026-12-18T01:59:13.089814+00:00",
+    "updated_at": "2026-12-19T01:56:34.504007+00:00",
     "latest": {
-      "t10y2y": 0.18,
-      "t10y2y_date": "2026-12-17",
-      "hy_spread": 3.89,
-      "hy_spread_date": "2026-12-16",
+      "t10y2y": 0.17,
+      "t10y2y_date": "2026-12-18",
+      "hy_spread": 3.71,
+      "hy_spread_date": "2026-12-17",
       "sahm_rule": -0.03,
       "sahm_rule_date": "2026-11-01",
       "jobless_claims": 181000.0,
       "jobless_claims_date": "2026-12-12",
       "sloos": 1.7,
       "sloos_date": "2026-10-01",
-      "sentiment": 48.0,
-      "sentiment_date": "2026-10-01",
+      "sentiment": 51.5,
+      "sentiment_date": "2026-11-01",
       "policy_upper": 4.25,
       "policy_annual_delta": 0.5,
       "margin_yoy": 12.055543797727285,
-      "policy_upper_date": "2026-12-17",
+      "policy_upper_date": "2026-12-18",
       "margin_yoy_date": "2026-11-01"
     }
   },
@@ -1492,15 +1492,15 @@
     "policy_upper": 5.708333333333334,
     "margin_yoy": 5.342590632954547
   },
-  "score_updated_at": "2026-12-19T01:56:34.751844+00:00",
+  "score_updated_at": "2026-12-20T01:44:09.068573+00:00",
   "score_inputs": {
     "rates": {
       "ok": true,
-      "updated_at": "2026-12-19T01:56:34.751844+00:00"
+      "updated_at": "2026-12-20T01:44:09.068573+00:00"
     },
     "margin": {
       "ok": true,
-      "updated_at": "2026-12-19T01:56:34.751844+00:00"
+      "updated_at": "2026-12-20T01:44:09.068573+00:00"
     }
   }
 }
