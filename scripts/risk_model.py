@@ -1,4 +1,4 @@
-"""Version 3 heuristic; weights/thresholds are not a calibrated recession forecast."""
+"""Seven-factor heuristic (version 3); weights/thresholds are not a calibrated recession forecast."""
 import math
 
 VERSION = 'seven-factor-v3'
