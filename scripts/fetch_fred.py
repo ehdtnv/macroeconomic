@@ -17,7 +17,6 @@ DATA_DIR = Path(__file__).resolve().parents[1] / "public" / "data"
 SERIES_MAP = {
     "t10y2y": "T10Y2Y",           # 10년-2년 장단기 금리차 (%p)
     "hy_spread": "BAMLH0A0HYM2",  # 하이일드 스프레드 (%p)
-    "sahm_rule": "SAHMREALTIME",  # 삼의 법칙 실시간 지수 (%p)
     "jobless_claims": "ICSA",     # 주간 신규 실업수당 청구건수 (명)
     "sloos": "DRTSCILM",          # 은행 기업대출 태도 강화 비율 (%)
     "sentiment": "UMCSENT"        # 미시간대 소비자심리지수 (ISM 대체 선행지표)
@@ -64,27 +63,6 @@ def fetch_latest_series(series_id, limit=60):
         raise RuntimeError(f"FRED 관측값 검증 실패: {series_id}") from None
     return valid
 
-def calculate_risk_score(latest):
-    # 프로토타입과 동일한 정규화 및 가중치 산출 로직
-    s_t10y2y = max(0, min(100, (1.0 - latest["t10y2y"]) / 2.0 * 100))
-    s_hy = max(0, min(100, (latest["hy_spread"] - 2.5) / 4.5 * 100))
-    s_sahm = max(0, min(100, (latest["sahm_rule"] / 0.6) * 100))
-    # ICSA는 명 단위이므로 천 명 단위로 변환 후 계산
-    claims_k = latest["jobless_claims"] / 1000.0
-    s_claims = max(0, min(100, (claims_k - 200) / 150 * 100))
-    s_sloos = max(0, min(100, (latest["sloos"] + 10) / 60 * 100))
-    s_sent = max(0, min(100, (95 - latest["sentiment"]) / 45 * 100))
-
-    total_score = math.floor(
-        s_t10y2y * 0.20 +
-        s_hy * 0.20 +
-        s_sahm * 0.25 +
-        s_claims * 0.10 +
-        s_sloos * 0.15 +
-        s_sent * 0.10 + 0.5
-    )
-    return total_score
-
 def write_json(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(".tmp")
@@ -97,7 +75,7 @@ def read_previous(path):
         data = json.loads(path.read_text(encoding="utf-8"))
         datetime.fromisoformat(data["updated_at"])
         if all(type(data["latest"][key]) in (int, float) and math.isfinite(data["latest"][key]) for key in SERIES_MAP):
-            return {"updated_at": data["updated_at"], "latest": data["latest"]}
+            return {"updated_at": data["updated_at"], "latest": {k: v for k, v in data["latest"].items() if k.removesuffix("_date") in set(SERIES_MAP) | {"policy_upper", "policy_annual_delta", "margin_yoy"}}}
     except (OSError, ValueError, KeyError, TypeError):
         pass
     return None
@@ -116,13 +94,11 @@ def collect():
         latest_values[key] = data[0]["value"]
         latest_values[f"{key}_date"] = data[0]["date"]
 
-    risk_score = calculate_risk_score(latest_values)
 
     output = {
         "updated_at": datetime.now(timezone.utc).isoformat(),
-        "legacy_risk_score": risk_score,
         "risk_score": None,
-        "score_model": "eight-factor-v2",
+        "score_model": "seven-factor-v3",
         "latest": latest_values,
         "history": raw_history
     }

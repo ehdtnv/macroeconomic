@@ -1,17 +1,16 @@
-"""Version 2 heuristic; weights/thresholds are not a calibrated recession forecast."""
+"""Seven-factor heuristic (version 3); weights/thresholds are not a calibrated recession forecast."""
 import math
 
-VERSION = 'eight-factor-v2'
-WEIGHTS = {'t10y2y': .16, 'hy_spread': .16, 'sahm_rule': .20,
-           'jobless_claims': .08, 'sloos': .12, 'sentiment': .08,
-           'policy_upper': .10, 'margin_yoy': .10}
+VERSION = 'seven-factor-v3'
+WEIGHTS = {'t10y2y': .20, 'hy_spread': .20,
+           'jobless_claims': .10, 'sloos': .15, 'sentiment': .10,
+           'policy_upper': .125, 'margin_yoy': .125}
 
 
 def contributions(values):
     formulas = {
         't10y2y': lambda: (1 - values['t10y2y']) / 2 * 100,
         'hy_spread': lambda: (values['hy_spread'] - 2.5) / 4.5 * 100,
-        'sahm_rule': lambda: values['sahm_rule'] / .6 * 100,
         'jobless_claims': lambda: (values['jobless_claims'] / 1000 - 200) / 150 * 100,
         'sloos': lambda: (values['sloos'] + 10) / 60 * 100,
         'sentiment': lambda: (95 - values['sentiment']) / 45 * 100,
