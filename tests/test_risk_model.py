@@ -10,6 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 from risk_model import score, contributions, WEIGHTS
 import fetch_market_context as market
 
+BASE = dict(t10y2y=1, hy_spread=2.5, jobless_claims=200000,
             sloos=-10, sentiment=95, policy_upper=0, policy_annual_delta=0, margin_yoy=-20)
 
 
@@ -31,6 +32,7 @@ class RiskModelTests(unittest.TestCase):
         fixtures = [BASE, {**BASE, 'policy_annual_delta': None}, {**BASE, 'policy_upper': 4, 'policy_annual_delta': 0, 'margin_yoy': 22.3634609438},
                     {**BASE, 'policy_upper': 6, 'policy_annual_delta': 2, 'margin_yoy': 40},
                     {**BASE, 'policy_upper': 4, 'policy_annual_delta': -2, 'margin_yoy': None},
+                    {**BASE, 't10y2y': .35, 'policy_upper': 0, 'margin_yoy': -20}]
         directory = Path(__file__).resolve().parents[1]
         result = subprocess.run(['node', '-e', "const fs=require('fs'),m=require('./public/data-state.js');console.log(JSON.stringify(JSON.parse(fs.readFileSync(0,'utf8')).map(m.score)));"],
                                 cwd=directory, input=json.dumps(fixtures), text=True, capture_output=True, check=True)
