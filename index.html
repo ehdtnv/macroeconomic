@@ -19,7 +19,7 @@ header{padding:22px 0;border-bottom:1px solid #263443}nav{font-size:14px;color:#
 .scale{position:relative;height:8px;border-radius:5px;margin:20px 0 10px;background:linear-gradient(to right,#34d399 35%,#fbbf24 35% 52%,#fb923c 52% 65%,#fb7185 65%)}
 #pin{position:absolute;top:-6px;width:5px;height:20px;background:white;border-radius:6px;box-shadow:0 0 0 2px #101923}
 .rank{display:grid;grid-template-columns:1fr auto;gap:7px;padding:11px 0;font-size:14px}.rank div{grid-column:1/-1;height:5px;background:#263747;border-radius:4px}.rank i{display:block;background:#65e4cd;height:100%;border-radius:4px}
-.risk-bars{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));margin-top:24px}
+.risk-bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-top:24px}
 .risk-item{text-align:center;min-width:0;padding:8px 4px;border-left:1px solid #263747}.risk-item:first-child{border:0}.risk-item h3{font-size:13px;min-height:38px;display:grid;place-items:center}.risk-item p{font-size:12px}.risk-item p:first-of-type{font-size:15px}
 .risk-plot{position:relative;height:164px;margin:22px 6px 16px 24px;background:linear-gradient(to top,#34d3990c 35%,#fbbf240c 35% 52%,#fb923c0c 52% 65%,#fb71850c 65%)}
 .risk-line{position:absolute;left:0;right:0;border-top:1px dashed #728399;z-index:2}.risk-line span{position:absolute;right:calc(100% + 4px);top:-8px;font:10px monospace;color:#9aadc2}
@@ -38,7 +38,7 @@ header{padding:22px 0;border-bottom:1px solid #263443}nav{font-size:14px;color:#
 <p id="score-change" class="mt-5 text-sm text-slate-300"></p></div>
 <div><h2 class="font-bold">종합 점수에 가장 많이 반영된 지표</h2><p class="text-xs text-slate-400 mt-2">가중치를 적용한 기여도 상위 3개 · 막대 최대 20점</p><div id="leaders"></div></div></section>
 <div class="text-xs text-slate-400 leading-6"><strong id="view-mode"></strong><p id="data-notice"></p><p id="score-input-status" class="text-sky-300"></p></div>      <section class="card p-5 space-y-4" aria-label="지표별 위험도">
-        <h2 class="font-bold text-lg">8개 지표별 위험도 (0~100점)</h2>
+        <h2 class="font-bold text-lg">7개 지표별 위험도 (0~100점)</h2>
         <p class="text-sm text-slate-400">가중치 적용 전 위험도입니다. 점선은 35 · 52 · 65점 경계이며, 막대 색과 구간 이름으로 현재 위치를 표시합니다.</p>
         <div class="flex flex-wrap gap-4 text-xs"><span style="color:#34d399">● 낮음: 35점 미만</span><span style="color:#fbbf24">● 주의: 35~52점 미만</span><span style="color:#fb923c">● 경고: 52~65점 미만</span><span style="color:#fb7185">● 높음: 65점 이상</span></div>
         <div id="risk-bars" class="risk-bars"></div>
@@ -46,17 +46,17 @@ header{padding:22px 0;border-bottom:1px solid #263443}nav{font-size:14px;color:#
       </section>
 
 <details class="card p-5"><summary class="cursor-pointer font-bold">지표별 점수 기여도와 이전 수집 대비 변화</summary><ul id="score-contributions" class="mt-5 text-sm text-slate-300"></ul></details>      <details class="card p-4 text-sm text-slate-300">
-        <summary class="cursor-pointer font-bold">8개 지표 점수 계산 기준 · 초기 규칙 모형</summary>
-        <p class="mt-3">금리차 16% · 하이일드 16% · 삼의 법칙 20% · 실업수당 8% · 대출태도 12% · 소비심리 8% · 금리 부담 10% · 마진 부채 증가율 10% = 100%.</p>
+        <summary class="cursor-pointer font-bold">7개 지표 점수 계산 기준 · 초기 규칙 모형</summary>
+        <p class="mt-3">금리차 20% · 하이일드 20% · 실업수당 10% · 대출태도 15% · 소비심리 10% · 금리 부담 12.5% · 마진 부채 증가율 12.5% = 100%.</p>
         <p class="mt-2">금리 부담 위험도 = 70 × (목표금리 상단 ÷ 6) + 30 × (최근 12개월 금리 변화(%p) ÷ 2). 금리 수준이 높거나 연간 인상 폭이 클수록 올라가며, 인하는 부담을 낮추는 방향입니다. 경기 악화로 인한 인하 위험까지 설명하는 지표는 아닙니다.</p>
         <p class="mt-2">마진 부채 위험도 = (전년 동월 증가율(%) + 20) ÷ 60 × 100. −20% 이하 0점, +40% 이상 100점이며 중간은 선형 계산합니다. 차입 확대를 측정하며 급격한 청산 위험을 별도로 측정하지 않습니다.</p>
-        <p class="mt-2">각 위험도는 0~100으로 제한한 뒤 가중 합산합니다. 8개 입력이 모두 있어야 종합 점수를 표시합니다. 가중치·정규화·단계 경계는 백테스트로 검증되지 않은 초기 가정이며 침체 확률이 아닙니다. 이전 6개 지표 모형의 점수와 직접 비교하지 않습니다.</p>
+        <p class="mt-2">각 위험도는 0~100으로 제한한 뒤 가중 합산합니다. 7개 입력이 모두 있어야 종합 점수를 표시합니다. 가중치·정규화·단계 경계는 백테스트로 검증되지 않은 초기 가정이며 침체 확률이 아닙니다. 이전 모형의 점수와 직접 비교하지 않습니다.</p>
         
       </details>
     <section class="space-y-3" aria-label="미국 금리와 시장 레버리지">
       <div>
         <h2 class="text-lg font-bold">미국 금리 방향 & 주식시장 빚투</h2>
-        <p class="text-xs text-slate-400 mt-1">종합 위험 점수에 금리 부담 10% · 마진 부채 증가율 10% 반영.</p>
+        <p class="text-xs text-slate-400 mt-1">종합 위험 점수에 금리 부담 12.5% · 마진 부채 증가율 12.5% 반영.</p>
       </div>
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <article class="card p-5 space-y-3">
@@ -93,9 +93,9 @@ header{padding:22px 0;border-bottom:1px solid #263443}nav{font-size:14px;color:#
       </div>
     </section>
 
-<section class="grid md:grid-cols-2 gap-6"><div class="card p-6"><h2 class="font-bold mb-4">최근 관측값과 기준일</h2><dl id="observation-dates" class="grid grid-cols-2 gap-2 text-xs"></dl></div>        <!-- 3. 침체 전이 4단계 프로세스 -->
+<section class="grid md:grid-cols-2 gap-6"><div class="card p-6"><h2 class="font-bold mb-4">최근 관측값과 기준일</h2><dl id="observation-dates" class="grid grid-cols-2 gap-2 text-xs"></dl></div>        <!-- 3. 침체 전이 3단계 프로세스 -->
         <div class="card p-6 space-y-3">
-          <h3 class="text-sm font-bold text-slate-300">침체 전이 4단계 도미노 진단</h3>
+          <h3 class="text-sm font-bold text-slate-300">침체 전이 3단계 도미노 진단</h3>
           <div id="step-1" class="p-3 rounded-lg border border-slate-800 bg-slate-900/50">
             <div class="flex justify-between text-xs font-bold">
               <span>1단계: 장단기 금리차 압박</span>
@@ -117,13 +117,7 @@ header{padding:22px 0;border-bottom:1px solid #263443}nav{font-size:14px;color:#
             </div>
             <p class="text-xs text-slate-400 mt-1">하이일드 스프레드 확대 및 신규 실업수당 증가</p>
           </div>
-          <div id="step-4" class="p-3 rounded-lg border border-slate-800 bg-slate-900/50">
-            <div class="flex justify-between text-xs font-bold">
-              <span>4단계: 삼의 법칙 기준 도달</span>
-              <span id="step-4-status">-</span>
-            </div>
-            <p class="text-xs text-slate-400 mt-1">실업률 3개월 평균치가 12개월 저점 대비 +0.5%p 돌파</p>
-          </div>
+
         </div>
       </section>      <!-- 최근 수집 FRED 시계열 추이 차트 -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -186,7 +180,7 @@ header{padding:22px 0;border-bottom:1px solid #263443}nav{font-size:14px;color:#
     </section>
   </div>
 
-  <script src="./public/data-state.js"></script>
+  <script src="./public/data-state.js?v=7"></script>
   <script src="./public/market-context.js"></script>
   <script>
     let activeSnapshot = null;
@@ -230,7 +224,7 @@ header{padding:22px 0;border-bottom:1px solid #263443}nav{font-size:14px;color:#
         }
         const weight = document.createElement('p');
         weight.className = 'text-xs text-slate-400';
-        weight.textContent = `가중치 ${(item.weight * 100).toFixed(0)}% · 기여 ${item.points === null ? '—' : item.points.toFixed(1)}점`;
+        weight.textContent = `가중치 ${item.weight * 100}% · 기여 ${item.points === null ? '—' : item.points.toFixed(1)}점`;
         card.append(title, status, plot, weight);
         container.append(card);
       }
@@ -239,7 +233,7 @@ header{padding:22px 0;border-bottom:1px solid #263443}nav{font-size:14px;color:#
     // 3. 점수 및 도미노 단계 실시간 계산
     function recalculate() {
       const values = liveData;
-      const { t10y2y, hy_spread: hy, sahm_rule: sahm, sloos } = values;
+      const { t10y2y, hy_spread: hy, sloos } = values;
       const claims = values.jobless_claims / 1000;
       renderRiskBars(values);
       const score = MacroData.score(values);
@@ -263,14 +257,13 @@ header{padding:22px 0;border-bottom:1px solid #263443}nav{font-size:14px;color:#
       if (badge.style) badge.style.color = score === null ? '#94a3b8' : score < 35 ? '#34d399' : score < 52 ? '#fbbf24' : score < 65 ? '#fb923c' : '#fb7185';
       badge.className = 'text-xl font-bold';
       if (!MacroData.validValues(values)) {
-        for (let i = 1; i <= 4; i++) updateStepBox(`step-${i}`, `step-${i}-status`, '자료 없음', false);
+        for (let i = 1; i <= 3; i++) updateStepBox(`step-${i}`, `step-${i}-status`, '자료 없음', false);
         return;
       }
-      // 4단계 도미노 상태 갱신
+      // 3단계 도미노 상태 갱신
       updateStepBox('step-1', 'step-1-status', t10y2y < 0 ? '역전 경고' : (t10y2y < 0.4 ? '주의(평탄화)' : '정상'), t10y2y < 0);
       updateStepBox('step-2', 'step-2-status', sloos > 25 ? '여신 긴축' : (sloos > 10 ? '경계' : '정상'), sloos > 25);
       updateStepBox('step-3', 'step-3-status', (hy > 4.5 || claims > 260) ? '경색/해고 확산' : '안정', (hy > 4.5 || claims > 260));
-      updateStepBox('step-4', 'step-4-status', sahm >= 0.5 ? '침체 발동(≥0.5)' : `대기(${sahm.toFixed(2)})`, sahm >= 0.5);
     }
 
     function updateStepBox(boxId, statusId, text, isDanger) {
@@ -302,11 +295,11 @@ header{padding:22px 0;border-bottom:1px solid #263443}nav{font-size:14px;color:#
       const comparable = before !== null && after !== null;
       label.textContent = comparable
         ? `이전 수집값 대비: ${before} → ${after}점 (${signed(after - before)}점). 비교 기준: ${formatTime(previous.updated_at)} (한국시간)`
-        : '8개 지표가 모두 있는 이전 수집값이 없어 변화량은 비교하지 않습니다. ';
+        : '7개 지표가 모두 있는 이전 수집값이 없어 변화량은 비교하지 않습니다. ';
       const changes = comparable ? MacroData.changes(values, previous.latest) : [];
       for (const item of MacroData.breakdown(values)) {
         const li = document.createElement('li');
-        const contribution = item.points === null ? '자료 부족' : `${item.points.toFixed(1)} / ${(item.weight * 100).toFixed(0)}점`;
+        const contribution = item.points === null ? '자료 부족' : `${item.points.toFixed(1)} / ${item.weight * 100}점`;
         const delta = changes.find(change => change.key === item.key)?.delta;
         li.textContent = `${item.label}: ${contribution}${comparable ? ` (변화 ${signed(delta)}점)` : ''}`;
         list.append(li);
@@ -393,7 +386,7 @@ header{padding:22px 0;border-bottom:1px solid #263443}nav{font-size:14px;color:#
             const row = document.createElement('div');
             const term = document.createElement('dt');
             const definition = document.createElement('dd');
-            const unit = {t10y2y:'%p',hy_spread:'%p',sahm_rule:'%p',jobless_claims:'명',sloos:'%',sentiment:'',policy_upper:'%',margin_yoy:'%'}[key];
+            const unit = {t10y2y:'%p',hy_spread:'%p',jobless_claims:'명',sloos:'%',sentiment:'',policy_upper:'%',margin_yoy:'%'}[key];
             term.textContent = (key === 'policy_upper' ? '기준금리 상단' : name) + ' · ' + (Number.isFinite(liveData[key]) ? liveData[key].toLocaleString('ko-KR',{maximumFractionDigits:2}) + unit : '—');
             const date = liveData[`${key}_date`];
             definition.textContent = key === 'margin_yoy' ? `기준 월: ${typeof date === 'string' ? date.slice(0, 7) : '날짜 없음'}` : `관측 기준: ${typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : '날짜 없음'}`;
@@ -471,10 +464,10 @@ header{padding:22px 0;border-bottom:1px solid #263443}nav{font-size:14px;color:#
     }
 
     const ERA_INFO = {
-      '2001': { title: '2001 닷컴버블 붕괴 (위험 지수 76점 돌파)', desc: '연준의 연속 금리 인상 이후 장단기 금리차가 -0.45%p까지 역전되고 하이일드 스프레드가 8%대로 치솟으며 기술주 중심의 침체로 이어졌습니다.' },
-      '2008': { title: '2008 글로벌 금융위기 (위험 지수 89점 기록)', desc: '은행 대출태도 강화(SLOOS)가 60%를 넘어서며 신용 경색이 선행되었고, 리먼 브라더스 사태와 함께 삼의 법칙이 급격히 발동했습니다.' },
+      '2001': { title: '2001 닷컴버블 붕괴 (위험 지수 76점 돌파)', desc: '연준의 연속 금리 인상 이후 장단기 금리차가 -0.45%p까지 역전되고 하이일드 스프레드가 10%대로 치솟으며 기술주 중심의 침체로 이어졌습니다.' },
+      '2008': { title: '2008 글로벌 금융위기 (위험 지수 89점 기록)', desc: '은행 대출태도 강화(SLOOS)가 60%를 넘어서며 신용 경색이 선행되었고, 리먼 브라더스 사태 이후 고용이 악화됐습니다.' },
       '2020': { title: '2020 코로나 팬데믹 쇼크 (위험 지수 84점)', desc: '2019년 말 이미 금리차 역전으로 58점까지 상승해 있던 상태에서, 봉쇄 조치로 신규 실업수당이 폭증하며 역대 최단기 침체에 진입했습니다.' },
-      '2022': { title: '2022-23 인플레이션 긴축기 (최고 62점 기록)', desc: '장단기 금리차가 -1.0%p 이상 깊게 역전되었으나, 고용 시장(삼의 법칙 0.3% 이하 유지)이 버텨주면서 65점 침체 임계선을 넘지 않고 방어했습니다.' },
+      '2022': { title: '2022-23 인플레이션 긴축기 (최고 62점 기록)', desc: '장단기 금리차가 -1.0%p 이상 깊게 역전되었으나, 고용 시장이 버텨주면서 65점 침체 임계선을 넘지 않고 방어했습니다.' },
       '2026': { title: '2026 Q4 현재 국면: 금리 정상화 속 긴축 경계', desc: '장단기 금리차는 플러스(+0.24%p)로 정상화되었으나, 연준의 추가 인상 기조와 대출 태도 강화로 위험 지수가 중립~경계 구간(40점대)에 위치해 있습니다.' }
     };
 

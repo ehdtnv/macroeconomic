@@ -1,16 +1,15 @@
 (function (root) {
   'use strict';
   const METRICS = [
-    ['t10y2y', '장단기 금리차', 0.16, v => (1 - v) / 2 * 100],
-    ['hy_spread', '하이일드 스프레드', 0.16, v => (v - 2.5) / 4.5 * 100],
-    ['sahm_rule', '삼의 법칙', 0.20, v => v / 0.6 * 100],
-    ['jobless_claims', '신규 실업수당', 0.08, v => (v / 1000 - 200) / 150 * 100],
-    ['sloos', '은행 대출태도', 0.12, v => (v + 10) / 60 * 100],
-    ['sentiment', '소비자심리', 0.08, v => (95 - v) / 45 * 100],
-    ['policy_upper', '기준금리 부담', 0.10, (v, values) => typeof values.policy_annual_delta === 'number' && Number.isFinite(values.policy_annual_delta) ? 70 * v / 6 + 30 * values.policy_annual_delta / 2 : NaN],
-    ['margin_yoy', '마진 부채 증가율', 0.10, v => (v + 20) / 60 * 100]
+    ['t10y2y', '장단기 금리차', 0.20, v => (1 - v) / 2 * 100],
+    ['hy_spread', '하이일드 스프레드', 0.20, v => (v - 2.5) / 4.5 * 100],
+    ['jobless_claims', '신규 실업수당', 0.10, v => (v / 1000 - 200) / 150 * 100],
+    ['sloos', '은행 대출태도', 0.15, v => (v + 10) / 60 * 100],
+    ['sentiment', '소비자심리', 0.10, v => (95 - v) / 45 * 100],
+    ['policy_upper', '기준금리 부담', 0.125, (v, values) => typeof values.policy_annual_delta === 'number' && Number.isFinite(values.policy_annual_delta) ? 70 * v / 6 + 30 * values.policy_annual_delta / 2 : NaN],
+    ['margin_yoy', '마진 부채 증가율', 0.125, v => (v + 20) / 60 * 100]
   ];
-  const validValues = values => values && METRICS.slice(0, 6).every(([key]) =>
+  const validValues = values => values && METRICS.slice(0, 5).every(([key]) =>
     typeof values[key] === 'number' && Number.isFinite(values[key]));
   function validSnapshot(data) {
     return Boolean(data && typeof data.updated_at === 'string' &&

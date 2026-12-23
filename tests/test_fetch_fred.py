@@ -71,9 +71,8 @@ class FetchTests(unittest.TestCase):
                 with self.assertRaises(RuntimeError):
                     fred.fetch_latest_series('T10Y2Y')
 
-    def test_half_point_rounds_like_browser(self):
-        values = dict(t10y2y=1, hy_spread=2.5, sahm_rule=0.3, jobless_claims=200000, sloos=-10, sentiment=95)
-        self.assertEqual(fred.calculate_risk_score(values), 13)
+    def test_base_series(self):
+        self.assertEqual(set(fred.SERIES_MAP), {'t10y2y', 'hy_spread', 'jobless_claims', 'sloos', 'sentiment'})
 
 
 if __name__ == '__main__':
