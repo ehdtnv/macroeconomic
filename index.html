@@ -7,57 +7,52 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
-    body { background-color: #0b1120; color: #f1f5f9; font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif; }
-    .card { background-color: #131c31; border: 1px solid #23314d; border-radius: 14px; }
-    .tab-btn.active { background-color: #0284c7; color: #ffffff; border-color: #38bdf8; }
-    .risk-bars { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:24px 16px; }
-    .risk-item { min-width:0; padding:14px 10px; border:1px solid #334155; border-radius:12px; background:#0b1120; }
-    .risk-plot { position:relative; height:180px; margin:20px 0 10px 24px; border-bottom:1px solid #64748b; background:linear-gradient(to top,#34d3990d 0% 35%,#fbbf240d 35% 52%,#fb923c0d 52% 65%,#fb71850d 65% 100%); }
-    .risk-line { position:absolute; left:0; right:0; border-top:1px dashed #94a3b8; z-index:2; }
-    .risk-line span { position:absolute; right:calc(100% + 5px); top:-8px; font-size:10px; color:#cbd5e1; }
-    .risk-column { position:absolute; bottom:0; left:32%; width:36%; border-radius:6px 6px 0 0; }
-    @media(max-width:640px) { .risk-bars { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; } }
-  </style>
-</head>
-<body class="p-4 md:p-8">
-  <div class="max-w-7xl mx-auto space-y-6">
-    <!-- 상단 헤더 & 네비게이션 탭 -->
-    <header class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-800 pb-5">
-      <div>
-        <div class="flex items-center gap-2.5">
-          <span class="px-2.5 py-0.5 text-xs font-bold bg-sky-500/20 text-sky-400 border border-sky-500/30 rounded">DAILY RADAR</span>
-          <h1 class="text-2xl font-extrabold tracking-tight text-white">미국 거시경제 사이클 & 침체 판독기</h1>
-        </div>
-        <p class="text-sm text-slate-400 mt-1">FRED 공식 시계열 데이터 기반 8개 위험 지표 종합 진단 및 역사적 시나리오 예시</p>
-      </div>
+body{background:#090f17;color:#eaf0f6;font-family:Pretendard,"Malgun Gothic",sans-serif;word-break:keep-all;font-variant-numeric:tabular-nums}
+.wrap{max-width:1360px;margin:auto;padding:0 4% 64px}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding:22px 0;border-bottom:1px solid #263443}nav{font-size:14px;color:#9eafc0}
+.tab-btn.active,summary:hover{color:#65e4cd}.brand{font:bold 20px Arial;letter-spacing:-.6px}.brand i{color:#65e4cd;font-style:normal}
+.card,.hero{background:#111c29;border:1px solid #263747;border-radius:16px;min-width:0}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:36px;padding:clamp(20px,3vw,40px);background:linear-gradient(112deg,#102b32,#111c29 65%)}
+.kicker{font:bold 11px monospace;letter-spacing:2px;color:#65e4cd}
+#risk-score{font:bold 76px Arial;letter-spacing:-4px;line-height:1.1}
+.scale{position:relative;height:8px;border-radius:5px;margin:20px 0 10px;background:linear-gradient(to right,#34d399 35%,#fbbf24 35% 52%,#fb923c 52% 65%,#fb7185 65%)}
+#pin{position:absolute;top:-6px;width:5px;height:20px;background:white;border-radius:6px;box-shadow:0 0 0 2px #101923}
+.rank{display:grid;grid-template-columns:1fr auto;gap:7px;padding:11px 0;font-size:14px}.rank div{grid-column:1/-1;height:5px;background:#263747;border-radius:4px}.rank i{display:block;background:#65e4cd;height:100%;border-radius:4px}
+.risk-bars{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));margin-top:24px}
+.risk-item{text-align:center;min-width:0;padding:8px 4px;border-left:1px solid #263747}.risk-item:first-child{border:0}.risk-item h3{font-size:13px;min-height:38px;display:grid;place-items:center}.risk-item p{font-size:12px}.risk-item p:first-of-type{font-size:15px}
+.risk-plot{position:relative;height:164px;margin:22px 6px 16px 24px;background:linear-gradient(to top,#34d3990c 35%,#fbbf240c 35% 52%,#fb923c0c 52% 65%,#fb71850c 65%)}
+.risk-line{position:absolute;left:0;right:0;border-top:1px dashed #728399;z-index:2}.risk-line span{position:absolute;right:calc(100% + 4px);top:-8px;font:10px monospace;color:#9aadc2}
+.risk-column{position:absolute;bottom:0;left:28%;width:44%;border-radius:5px 5px 0 0}
+#score-contributions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:12px}
+#observation-dates>div{padding:10px;background:#0c1520;border-radius:8px}dt{color:#a4b9ca}
+@media(max-width:1120px){.risk-bars{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:24px}}
+@media(max-width:700px){.hero{grid-template-columns:1fr;gap:24px}.risk-bars{grid-template-columns:repeat(2,minmax(0,1fr))}.risk-item:nth-child(odd){border:0}.risk-plot{height:130px}.wrap{padding:0 14px 40px}}
+</style></head><body><div class="wrap">
+<header><div class="brand"><i>▥</i> Macro Radar</div><nav><button id="tab-btn-sim" class="tab-btn active">현재 지표</button><button id="tab-btn-backtest" class="tab-btn">과거 사례</button></nav></header>
+<main id="view-sim" class="space-y-6">
+<div class="row pt-7"><div><p class="kicker">US MACRO / OVERVIEW</p><h1 class="text-2xl font-bold mt-2">미국 경제 위험도</h1></div>
+<div class="text-xs text-slate-400 leading-6"><span id="data-status">수집 상태 확인 중</span> · <span id="last-updated">—</span> KST <button id="retry-data" class="border border-slate-600 px-3 py-1 rounded-lg ml-2">↻ 새로고침</button></div></div>
+<section class="hero"><div><h2 class="font-bold">종합 위험 점수</h2><div class="flex items-baseline gap-3 flex-wrap"><strong id="risk-score">—</strong><span class="text-slate-400">/ 100</span><span id="regime-badge"></span></div>
+<div class="scale"><i id="pin" hidden></i></div><div class="row text-xs text-slate-300"><span>낮음</span><span>35 주의</span><span>52 경고</span><span>65 이상 높음</span></div>
+<p id="score-change" class="mt-5 text-sm text-slate-300"></p></div>
+<div><h2 class="font-bold">종합 점수에 가장 많이 반영된 지표</h2><p class="text-xs text-slate-400 mt-2">가중치를 적용한 기여도 상위 3개 · 막대 최대 20점</p><div id="leaders"></div></div></section>
+<div class="text-xs text-slate-400 leading-6"><strong id="view-mode"></strong><p id="data-notice"></p><p id="score-input-status" class="text-sky-300"></p></div>      <section class="card p-5 space-y-4" aria-label="지표별 위험도">
+        <h2 class="font-bold text-lg">8개 지표별 위험도 (0~100점)</h2>
+        <p class="text-sm text-slate-400">가중치 적용 전 위험도입니다. 점선은 35 · 52 · 65점 경계이며, 막대 색과 구간 이름으로 현재 위치를 표시합니다.</p>
+        <div class="flex flex-wrap gap-4 text-xs"><span style="color:#34d399">● 낮음: 35점 미만</span><span style="color:#fbbf24">● 주의: 35~52점 미만</span><span style="color:#fb923c">● 경고: 52~65점 미만</span><span style="color:#fb7185">● 높음: 65점 이상</span></div>
+        <div id="risk-bars" class="risk-bars"></div>
+        <p class="text-xs text-slate-400">구간 경계는 비교를 돕는 초기 규칙입니다. 개별 지표의 침체 판정 기준이나 침체 확률을 의미하지 않습니다.</p>
+      </section>
 
-      <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-        <!-- 탭 전환 버튼 -->
-        <div class="inline-flex rounded-lg bg-slate-900 p-1 border border-slate-800">
-          <button id="tab-btn-sim" type="button" class="tab-btn active px-4 py-2 text-sm font-bold rounded-md border border-transparent transition">
-            1. 현재 경제 지표
-          </button>
-          <button id="tab-btn-backtest" type="button" class="tab-btn px-4 py-2 text-sm font-bold rounded-md border border-transparent text-slate-400 hover:text-white transition">
-            2. 역사적 시나리오 예시
-          </button>
-        </div>
-
-        <div class="text-left sm:text-right text-xs text-slate-400">
-          <div>연동 상태: <span id="data-status" class="text-emerald-400 font-semibold">데이터 불러오는 중...</span></div>
-          <div>수집 시각 (한국시간): <span id="last-updated">-</span></div>
-        </div>
-      </div>
-    </header>
-
-    <section class="card p-5 space-y-3" aria-label="데이터 출처와 상태">
-      <div class="flex flex-wrap items-center gap-3">
-        <strong id="view-mode" class="text-sky-300">데이터 확인 중</strong>
-        <button id="retry-data" type="button" class="px-3 py-1 rounded border border-slate-600 text-sm">데이터 다시 확인</button>
-      </div>
-      <p id="data-notice" role="status" aria-live="polite" class="text-sm text-slate-300">매일 오전 8시(한국시간) 수집을 시도합니다. 지표별 발표 주기는 서로 다릅니다.</p>
-      <dl id="observation-dates" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs text-slate-400"></dl>
-    </section>
-
+<details class="card p-5"><summary class="cursor-pointer font-bold">지표별 점수 기여도와 이전 수집 대비 변화</summary><ul id="score-contributions" class="mt-5 text-sm text-slate-300"></ul></details>      <details class="card p-4 text-sm text-slate-300">
+        <summary class="cursor-pointer font-bold">8개 지표 점수 계산 기준 · 초기 규칙 모형</summary>
+        <p class="mt-3">금리차 16% · 하이일드 16% · 삼의 법칙 20% · 실업수당 8% · 대출태도 12% · 소비심리 8% · 금리 부담 10% · 마진 부채 증가율 10% = 100%.</p>
+        <p class="mt-2">금리 부담 위험도 = 70 × (목표금리 상단 ÷ 6) + 30 × (최근 12개월 금리 변화(%p) ÷ 2). 금리 수준이 높거나 연간 인상 폭이 클수록 올라가며, 인하는 부담을 낮추는 방향입니다. 경기 악화로 인한 인하 위험까지 설명하는 지표는 아닙니다.</p>
+        <p class="mt-2">마진 부채 위험도 = (전년 동월 증가율(%) + 20) ÷ 60 × 100. −20% 이하 0점, +40% 이상 100점이며 중간은 선형 계산합니다. 차입 확대를 측정하며 급격한 청산 위험을 별도로 측정하지 않습니다.</p>
+        <p class="mt-2">각 위험도는 0~100으로 제한한 뒤 가중 합산합니다. 8개 입력이 모두 있어야 종합 점수를 표시합니다. 가중치·정규화·단계 경계는 백테스트로 검증되지 않은 초기 가정이며 침체 확률이 아닙니다. 이전 6개 지표 모형의 점수와 직접 비교하지 않습니다.</p>
+        
+      </details>
     <section class="space-y-3" aria-label="미국 금리와 시장 레버리지">
       <div>
         <h2 class="text-lg font-bold">미국 금리 방향 & 주식시장 빚투</h2>
@@ -98,45 +93,7 @@
       </div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- TAB 1: 현재 경제 지표 -->
-    <!-- ===================================================================== -->
-    <main id="view-sim" class="space-y-6">
-      <details class="card p-4 text-sm text-slate-300">
-        <summary class="cursor-pointer font-bold">8개 지표 점수 계산 기준 · 초기 규칙 모형</summary>
-        <p class="mt-3">금리차 16% · 하이일드 16% · 삼의 법칙 20% · 실업수당 8% · 대출태도 12% · 소비심리 8% · 금리 부담 10% · 마진 부채 증가율 10% = 100%.</p>
-        <p class="mt-2">금리 부담 위험도 = 70 × (목표금리 상단 ÷ 6) + 30 × (최근 12개월 금리 변화(%p) ÷ 2). 금리 수준이 높거나 연간 인상 폭이 클수록 올라가며, 인하는 부담을 낮추는 방향입니다. 경기 악화로 인한 인하 위험까지 설명하는 지표는 아닙니다.</p>
-        <p class="mt-2">마진 부채 위험도 = (전년 동월 증가율(%) + 20) ÷ 60 × 100. −20% 이하 0점, +40% 이상 100점이며 중간은 선형 계산합니다. 차입 확대를 측정하며 급격한 청산 위험을 별도로 측정하지 않습니다.</p>
-        <p class="mt-2">각 위험도는 0~100으로 제한한 뒤 가중 합산합니다. 8개 입력이 모두 있어야 종합 점수를 표시합니다. 가중치·정규화·단계 경계는 백테스트로 검증되지 않은 초기 가정이며 침체 확률이 아닙니다. 이전 6개 지표 모형의 점수와 직접 비교하지 않습니다.</p>
-        <p id="score-input-status" class="mt-2 text-amber-300"></p>
-      </details>
-      <!-- 상단 3열 핵심 요약: 위험 지수 / 국면 전략 / 6축 방사형 차트 -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <!-- 1. 복합 위험 지수 -->
-        <div class="card p-6 flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">복합 침체 위험 지수</span>
-              <span class="text-xs text-slate-500">초기 규칙 경계: 65점</span>
-            </div>
-            <div class="mt-3 flex items-baseline gap-2">
-              <span id="risk-score" class="text-6xl font-black text-white">--</span>
-              <span class="text-lg text-slate-400 font-semibold">/ 100점</span>
-            </div>
-            <div id="regime-badge" class="mt-4 inline-block px-3.5 py-1.5 rounded-full text-sm font-bold bg-slate-800 text-slate-200">
-              계산 중...
-            </div>
-            <p id="regime-desc" class="mt-4 text-sm text-slate-300 leading-relaxed">
-              최신 지표를 분석하고 있습니다.
-            </p>
-          </div>
-          <div class="mt-5 pt-4 border-t border-slate-800">
-            <div class="text-xs font-bold text-sky-400 mb-1">월가 국면별 자산배분 가이드</div>
-            <p id="allocation-guide" class="text-xs text-slate-300 leading-relaxed">-</p>
-          </div>
-        </div>
-
-        <!-- 3. 침체 전이 4단계 프로세스 -->
+<section class="grid md:grid-cols-2 gap-6"><div class="card p-6"><h2 class="font-bold mb-4">최근 관측값과 기준일</h2><dl id="observation-dates" class="grid grid-cols-2 gap-2 text-xs"></dl></div>        <!-- 3. 침체 전이 4단계 프로세스 -->
         <div class="card p-6 space-y-3">
           <h3 class="text-sm font-bold text-slate-300">침체 전이 4단계 도미노 진단</h3>
           <div id="step-1" class="p-3 rounded-lg border border-slate-800 bg-slate-900/50">
@@ -168,23 +125,7 @@
             <p class="text-xs text-slate-400 mt-1">실업률 3개월 평균치가 12개월 저점 대비 +0.5%p 돌파</p>
           </div>
         </div>
-      </div>
-
-      <section class="card p-5 space-y-4" aria-label="지표별 위험도">
-        <h2 class="font-bold text-lg">8개 지표별 위험도 (0~100점)</h2>
-        <p class="text-sm text-slate-400">가중치 적용 전 위험도입니다. 점선은 35 · 52 · 65점 경계이며, 막대 색과 구간 이름으로 현재 위치를 표시합니다.</p>
-        <div class="flex flex-wrap gap-4 text-xs"><span style="color:#34d399">● 낮음: 35점 미만</span><span style="color:#fbbf24">● 주의: 35~52점 미만</span><span style="color:#fb923c">● 경고: 52~65점 미만</span><span style="color:#fb7185">● 높음: 65점 이상</span></div>
-        <div id="risk-bars" class="risk-bars"></div>
-        <p class="text-xs text-slate-400">구간 경계는 비교를 돕는 초기 규칙입니다. 개별 지표의 침체 판정 기준이나 침체 확률을 의미하지 않습니다.</p>
-      </section>
-
-      <section class="card p-5 space-y-2" aria-label="점수 변화 설명">
-        <h2 class="font-bold">점수 변화와 지표별 기여</h2>
-        <p id="score-change" class="text-sm text-slate-300" aria-live="polite">비교 데이터를 확인 중입니다.</p>
-        <ul id="score-contributions" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-slate-400"></ul>
-        <p class="text-xs text-slate-500">기여도는 가중치를 적용한 점수 차이입니다. 표시 반올림으로 합계가 다를 수 있습니다. 이 점수는 침체 확률이 아닙니다.</p>
-      </section>
-      <!-- 최근 수집 FRED 시계열 추이 차트 -->
+      </section>      <!-- 최근 수집 FRED 시계열 추이 차트 -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div class="card p-5">
           <h3 class="text-sm font-bold text-slate-300 mb-3">FRED 장단기 금리차 (T10Y2Y) 최근 추이</h3>
@@ -213,7 +154,7 @@
           <button type="button" data-era="2008" class="era-btn px-3.5 py-1.5 text-xs font-bold rounded-lg border border-slate-700 bg-slate-900 text-slate-200 hover:border-rose-400 transition">2008 글로벌 금융위기</button>
           <button type="button" data-era="2020" class="era-btn px-3.5 py-1.5 text-xs font-bold rounded-lg border border-slate-700 bg-slate-900 text-slate-200 hover:border-rose-400 transition">2020 코로나 쇼크</button>
           <button type="button" data-era="2022" class="era-btn px-3.5 py-1.5 text-xs font-bold rounded-lg border border-slate-700 bg-slate-900 text-slate-200 hover:border-amber-400 transition">2022-23 인플레 긴축기</button>
-          <button type="button" data-era="2026" class="era-btn px-3.5 py-1.5 text-xs font-bold rounded-lg border border-sky-500 bg-sky-500/20 text-sky-300 transition">2026 Q4 현재 국면</button>
+          <button type="button" data-era="2026" class="era-btn px-3.5 py-1.5 text-xs font-bold rounded-lg border border-sky-500 bg-sky-500/20 text-sky-300 transition">2026 Q4 가상 사례</button>
         </div>
       </div>
 
@@ -305,37 +246,22 @@
       renderScoreChange(values);
 
       document.getElementById('risk-score').textContent = score === null ? '—' : score;
-      const badge = document.getElementById('regime-badge');
-      const desc = document.getElementById('regime-desc');
-      const guide = document.getElementById('allocation-guide');
-
-      if (score === null) {
-        badge.textContent = '종합 점수 계산 대기';
-        badge.className = 'mt-4 inline-block px-3.5 py-1.5 rounded-full text-sm font-bold bg-slate-800 text-amber-300';
-        desc.textContent = '금리 또는 마진 부채 등 점수 입력이 부족합니다. 누락 값을 0점으로 처리하지 않습니다.';
-        guide.textContent = '데이터가 모두 확보되면 8개 지표 종합 점수를 표시합니다.';
-      } else if (score < 35) {
-        badge.textContent = '1국면: 경기 확장기 (Expansion)';
-        badge.className = 'mt-4 inline-block px-3.5 py-1.5 rounded-full text-sm font-bold bg-emerald-500/20 text-emerald-400';
-        desc.textContent = '신용 시장과 고용이 모두 탄탄한 골디락스 구간입니다. 기업 이익 성장이 주가를 견인합니다.';
-        guide.textContent = '성장주·반도체·산업재 등 위험자산 비중 확대(70~80%) 유리';
-      } else if (score < 52) {
-        badge.textContent = '2국면: 긴축 경계 / 후기 확장 (Late Cycle)';
-        badge.className = 'mt-4 inline-block px-3.5 py-1.5 rounded-full text-sm font-bold bg-amber-500/20 text-amber-400';
-        desc.textContent = '고금리 누적과 대출 태도 강화로 밸류에이션 멀티플이 압축되는 구간입니다.';
-        guide.textContent = '실적 우량 대형주·금융주 중심 선별 대응 + 단기채 현금성 자산 30% 확보';
-      } else if (score < 65) {
-        badge.textContent = '3국면: 경기 둔화 경고 (Slowdown)';
-        badge.className = 'mt-4 inline-block px-3.5 py-1.5 rounded-full text-sm font-bold bg-orange-500/20 text-orange-400';
-        desc.textContent = '여신 축소와 실업수당 증가로 실물 경기 하강 압력이 뚜렷해지고 있습니다.';
-        guide.textContent = '경기방어주(필수소비재·유틸리티) 및 중장기 미국 국채 비중 확대';
-      } else {
-        badge.textContent = '4국면: 경기 침체 경보 (Recession Alert)';
-        badge.className = 'mt-4 inline-block px-3.5 py-1.5 rounded-full text-sm font-bold bg-rose-500/20 text-rose-400';
-        desc.textContent = '위험 지수가 65점 임계선을 돌파했습니다. 신용 스프레드 급등 또는 삼의 법칙 발동 구간입니다.';
-        guide.textContent = '주식 비중 20% 이하 축소, 미국 국채·달러·금 등 안전자산 방어 포트폴리오 전환';
+      const pin = document.getElementById('pin');
+      pin.hidden = score === null;
+      pin.className = 'marker';
+      if (pin.style) pin.style.left = (score ?? 0) + '%';
+      const leaders = document.getElementById('leaders');
+      leaders.replaceChildren();
+      for (const item of MacroData.breakdown(values).filter(x => x.points !== null).sort((a,b) => b.points-a.points).slice(0,3)) {
+        const row = document.createElement('div');
+        row.className = 'rank';
+        row.innerHTML = '<span>'+item.label+'</span><strong>'+item.points.toFixed(1)+'점</strong><div><i style="width:'+item.points*5+'%"></i></div>';
+        leaders.append(row);
       }
-
+      const badge = document.getElementById('regime-badge');
+      badge.textContent = score === null ? '자료 부족' : score < 35 ? '낮음' : score < 52 ? '주의' : score < 65 ? '경고' : '높음';
+      if (badge.style) badge.style.color = score === null ? '#94a3b8' : score < 35 ? '#34d399' : score < 52 ? '#fbbf24' : score < 65 ? '#fb923c' : '#fb7185';
+      badge.className = 'text-xl font-bold';
       if (!MacroData.validValues(values)) {
         for (let i = 1; i <= 4; i++) updateStepBox(`step-${i}`, `step-${i}-status`, '자료 없음', false);
         return;
@@ -376,7 +302,7 @@
       const comparable = before !== null && after !== null;
       label.textContent = comparable
         ? `이전 수집값 대비: ${before} → ${after}점 (${signed(after - before)}점). 비교 기준: ${formatTime(previous.updated_at)} (한국시간)`
-        : '8개 지표가 모두 있는 이전 수집값이 없어 변화량은 비교하지 않습니다. 아래는 현재 점수 기여도입니다.';
+        : '8개 지표가 모두 있는 이전 수집값이 없어 변화량은 비교하지 않습니다. ';
       const changes = comparable ? MacroData.changes(values, previous.latest) : [];
       for (const item of MacroData.breakdown(values)) {
         const li = document.createElement('li');
@@ -467,7 +393,8 @@
             const row = document.createElement('div');
             const term = document.createElement('dt');
             const definition = document.createElement('dd');
-            term.textContent = name;
+            const unit = {t10y2y:'%p',hy_spread:'%p',sahm_rule:'%p',jobless_claims:'명',sloos:'%',sentiment:'',policy_upper:'%',margin_yoy:'%'}[key];
+            term.textContent = (key === 'policy_upper' ? '기준금리 상단' : name) + ' · ' + (Number.isFinite(liveData[key]) ? liveData[key].toLocaleString('ko-KR',{maximumFractionDigits:2}) + unit : '—');
             const date = liveData[`${key}_date`];
             definition.textContent = key === 'margin_yoy' ? `기준 월: ${typeof date === 'string' ? date.slice(0, 7) : '날짜 없음'}` : `관측 기준: ${typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : '날짜 없음'}`;
             row.append(term, definition);
@@ -475,7 +402,7 @@
           }
           for (const [key, id, color] of [['t10y2y', 'chart-live-t10y2y', '#38bdf8'], ['hy_spread', 'chart-live-hy', '#fbbf24']]) {
             const history = activeSnapshot.history?.[key];
-            if (Array.isArray(history) && history.every(item => item && typeof item.date === 'string' && Number.isFinite(item.value))) {
+            if (typeof Chart !== 'undefined' && Array.isArray(history) && history.every(item => item && typeof item.date === 'string' && Number.isFinite(item.value))) {
               renderMiniChart(id, history.map(item => item.date), history.map(item => item.value), color);
             }
           }
