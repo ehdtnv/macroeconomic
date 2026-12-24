@@ -1,12 +1,12 @@
 {
-  "updated_at": "2026-12-23T11:45:19.796659+00:00",
-  "risk_score": 39,
+  "updated_at": "2026-12-24T03:03:24.987428+00:00",
+  "risk_score": 40,
   "score_model": "seven-factor-v3",
   "latest": {
     "t10y2y": 0.17,
-    "t10y2y_date": "2026-12-22",
-    "hy_spread": 3.57,
-    "hy_spread_date": "2026-12-21",
+    "t10y2y_date": "2026-12-23",
+    "hy_spread": 3.58,
+    "hy_spread_date": "2026-12-22",
     "jobless_claims": 181000.0,
     "jobless_claims_date": "2026-12-12",
     "sloos": 1.7,
@@ -16,15 +16,11 @@
     "policy_upper": 4.25,
     "policy_annual_delta": 0.5,
     "margin_yoy": 12.055543797727285,
-    "policy_upper_date": "2026-12-22",
+    "policy_upper_date": "2026-12-23",
     "margin_yoy_date": "2026-11-01"
   },
   "history": {
     "t10y2y": [
-      {
-        "date": "2026-09-30",
-        "value": 0.41
-      },
       {
         "date": "2026-10-01",
         "value": 0.46
@@ -248,13 +244,13 @@
       {
         "date": "2026-12-22",
         "value": 0.17
+      },
+      {
+        "date": "2026-12-23",
+        "value": 0.17
       }
     ],
     "hy_spread": [
-      {
-        "date": "2026-09-29",
-        "value": 3.08
-      },
       {
         "date": "2026-09-30",
         "value": 3.12
@@ -490,6 +486,10 @@
       {
         "date": "2026-12-21",
         "value": 3.57
+      },
+      {
+        "date": "2026-12-22",
+        "value": 3.58
       }
     ],
     "jobless_claims": [
@@ -1220,7 +1220,7 @@
     ]
   },
   "previous": {
-    "updated_at": "2026-12-23T11:44:48.435230+00:00",
+    "updated_at": "2026-12-23T11:45:19.796659+00:00",
     "latest": {
       "t10y2y": 0.17,
       "t10y2y_date": "2026-12-22",
@@ -1241,22 +1241,22 @@
   },
   "score_contributions": {
     "t10y2y": 8.3,
-    "hy_spread": 4.7555555555555555,
+    "hy_spread": 4.800000000000001,
     "jobless_claims": 0.0,
     "sloos": 2.9249999999999994,
     "sentiment": 9.666666666666668,
     "policy_upper": 7.135416666666667,
     "margin_yoy": 6.678238291193184
   },
-  "score_updated_at": "2026-12-23T11:45:19.881230+00:00",
+  "score_updated_at": "2026-12-24T03:03:25.081726+00:00",
   "score_inputs": {
     "rates": {
       "ok": true,
-      "updated_at": "2026-12-23T11:45:19.881230+00:00"
+      "updated_at": "2026-12-24T03:03:25.081726+00:00"
     },
     "margin": {
       "ok": true,
-      "updated_at": "2026-12-23T11:45:19.881230+00:00"
+      "updated_at": "2026-12-24T03:03:25.081726+00:00"
     }
   }
 }
